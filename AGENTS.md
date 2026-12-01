@@ -27,6 +27,7 @@ Stack: ratatui + crossterm, syntect (highlighting), serde + toml (manifests), th
 | `/review` | Reviewer | GitHub PR review (Vibe Code) or branch diff review (Vibe CLI), structured verdict |
 | `/audit` | Auditor | Analyze a zone of the produced code: rules compliance, debt, DDD violations — read-only |
 | `/update-config` | — | Evolve this configuration (skills, rules, agents, commands) |
+| `/pack-create` | — | Create a new agentic pack (Vibe + Gemini) and register it via the `rapm` CLI |
 
 Business skills invoked by the roles above: `rust-architecture-planning`, `rust-feature-ddd`, `rust-bugfix`, `rust-refactoring`, `rust-testing`, `rust-quality-gate`, `rust-dependency`, `rust-code-review`, `layer-rules` — see [.agents/skills/](.agents/skills/).
 

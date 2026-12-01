@@ -23,6 +23,7 @@ No outer layer may import an inner layer. The UI never sees the domain: DTOs + s
 | Frame a request | `/challenge` skill | — |
 | Plan a feature | `/plan` + `rules/README.md` | All of src/ before framing |
 | Pack format / manifest | `packs/tdd/pack.toml` + [MANUAL.md](MANUAL.md) | — |
+| Create a new pack | `/pack-create` skill (`.agents/skills/pack-create/`) + [MANUAL.md](MANUAL.md) | — |
 | Code — domain layer | `rules/domain.md` + `src/01_domain/pack/` | The other layers |
 | Code — application layer | `rules/application.md` + `src/02_application/{pack,pack_view,explorer}/traits.rs` | `03_infrastructure` |
 | Code — infrastructure layer | `rules/infrastructure.md` + `src/03_infrastructure/` | `04_presentation` |
