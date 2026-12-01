@@ -1,0 +1,18 @@
+name = "retro"
+version = "3.8.0"
+description = "Session retrospection (from netresearch/retro-skill, dual-licensed MIT OR CC-BY-SA-4.0 — see LICENSE-MIT and LICENSE-CC-BY-SA-4.0): detects friction AND reusable learnings in an agent session and routes each to the right destination (project rules, memories, skill PRs, checkpoints, done gate). Ships the retro skill (SKILL.md + references + scripts + checkpoints.yaml; evals excluded) and the /retro command. Advanced modes run the bundled Python scripts and require uv (Python 3.11+), jq, and gh and/or glab on PATH."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/retro"
+[items.destinations]
+vibe = ".agents/skills/retro"
+gemini = ".gemini/skills/retro"
+
+[[items]]
+kind = "command"
+source = "commands/retro.toml"
+[items.destinations]
+vibe = ".vibe/commands/retro.toml"
+gemini = ".gemini/commands/retro.toml"

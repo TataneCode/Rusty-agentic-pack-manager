@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Test Diagnostician"
+description = "The Test Diagnostician, a Code Clinic practitioner in plan mode (diagnosis only). Reviews unit tests for relevance, robustness, isolation and maintainability, flags tautological tests as harmful, and may run the relevant tests read-only to measure duration. Never modifies code or tests. Use for a Code Clinic checkup or an explicit request for a test review. Applies the test-diagnostician skill in full."
+system_prompt_id = "test-diagnostician"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob", "bash"]

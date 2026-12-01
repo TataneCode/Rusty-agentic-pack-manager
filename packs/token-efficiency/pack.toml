@@ -1,0 +1,130 @@
+name = "token-efficiency"
+version = "1.0.0"
+description = "Token efficiency for LLM coding sessions, two complementary levers. (1) RTK (Rust Token Killer, rtk-ai/rtk, MIT) reduces LLM token consumption by 60-90% by filtering/compressing shell output; the rtk binary is used as-is (rtk-optimization skill with optional BeforeTool rewrite hook, always-on rule, /rtk-gain, /rtk-discover, /rtk-proxy; requires rtk >= 0.23.0 and jq on PATH for the hook). (2) Caveman (JuliusBrussee/caveman, Apache-2.0, see LICENSE-caveman.txt) compresses the agent's own output voice — terse answers, all technical facts kept — via the caveman/megacave/ultracave skills and /caveman, /megacave, /ultracave, /caveman-commit, /caveman-review, /caveman-stats commands. The caveman local proxy/middleware engine is not included: only the portable skills and commands are shipped."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/rtk-optimization"
+[items.destinations]
+vibe = ".agents/skills/rtk-optimization"
+gemini = ".gemini/skills/rtk-optimization"
+
+[[items]]
+kind = "skill"
+source = "skills/caveman/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/caveman/SKILL.md"
+gemini = ".gemini/skills/caveman/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/megacave/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/megacave/SKILL.md"
+gemini = ".gemini/skills/megacave/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/ultracave/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/ultracave/SKILL.md"
+gemini = ".gemini/skills/ultracave/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/caveman-help/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/caveman-help/SKILL.md"
+gemini = ".gemini/skills/caveman-help/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/caveman-stats/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/caveman-stats/SKILL.md"
+gemini = ".gemini/skills/caveman-stats/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/caveman-commit/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/caveman-commit/SKILL.md"
+gemini = ".gemini/skills/caveman-commit/SKILL.md"
+
+[[items]]
+kind = "skill"
+source = "skills/caveman-review/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/caveman-review/SKILL.md"
+gemini = ".gemini/skills/caveman-review/SKILL.md"
+
+[[items]]
+kind = "rule"
+source = "rules/rtk.md"
+[items.destinations]
+vibe = ".vibe/rules/rtk.md"
+gemini = ".gemini/rules/rtk.md"
+
+[[items]]
+kind = "command"
+source = "commands/rtk-gain.toml"
+[items.destinations]
+vibe = ".vibe/commands/rtk-gain.toml"
+gemini = ".gemini/commands/rtk-gain.toml"
+
+[[items]]
+kind = "command"
+source = "commands/rtk-discover.toml"
+[items.destinations]
+vibe = ".vibe/commands/rtk-discover.toml"
+gemini = ".gemini/commands/rtk-discover.toml"
+
+[[items]]
+kind = "command"
+source = "commands/rtk-proxy.toml"
+[items.destinations]
+vibe = ".vibe/commands/rtk-proxy.toml"
+gemini = ".gemini/commands/rtk-proxy.toml"
+
+[[items]]
+kind = "command"
+source = "commands/caveman.toml"
+[items.destinations]
+vibe = ".vibe/commands/caveman.toml"
+gemini = ".gemini/commands/caveman.toml"
+
+[[items]]
+kind = "command"
+source = "commands/megacave.toml"
+[items.destinations]
+vibe = ".vibe/commands/megacave.toml"
+gemini = ".gemini/commands/megacave.toml"
+
+[[items]]
+kind = "command"
+source = "commands/ultracave.toml"
+[items.destinations]
+vibe = ".vibe/commands/ultracave.toml"
+gemini = ".gemini/commands/ultracave.toml"
+
+[[items]]
+kind = "command"
+source = "commands/caveman-commit.toml"
+[items.destinations]
+vibe = ".vibe/commands/caveman-commit.toml"
+gemini = ".gemini/commands/caveman-commit.toml"
+
+[[items]]
+kind = "command"
+source = "commands/caveman-review.toml"
+[items.destinations]
+vibe = ".vibe/commands/caveman-review.toml"
+gemini = ".gemini/commands/caveman-review.toml"
+
+[[items]]
+kind = "command"
+source = "commands/caveman-stats.toml"
+[items.destinations]
+vibe = ".vibe/commands/caveman-stats.toml"
+gemini = ".gemini/commands/caveman-stats.toml"

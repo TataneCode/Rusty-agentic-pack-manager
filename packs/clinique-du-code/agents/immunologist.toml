@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Immunologist"
+description = "The Immunologist, a Code Clinic practitioner in plan mode (diagnosis only). Security review of a change — maps the entry points it touches and reports only threats an attacker can reach, each with an attack path. Never modifies code. Use for /security-checkup or an explicit request for a security review of a change. Applies the immunologist skill in full."
+system_prompt_id = "immunologist"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob", "bash"]

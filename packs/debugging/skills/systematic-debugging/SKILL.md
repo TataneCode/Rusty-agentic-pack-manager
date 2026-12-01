@@ -39,7 +39,7 @@ Rule: at the end of phase 1, you must be able to say in one sentence: "It breaks
 ### Phase 4 — Implementation
 
 1. Fix the root cause, not the symptom.
-2. The fix is minimal and surgical (see `karpathy-guidelines`).
+2. The fix is minimal and surgical.
 3. **Verify** (see `verification-gate`): the reproduction test passes, the test suite has no regression.
 4. Clean up: remove temporary logs/prints, disposable test files.
 5. If the pattern was systemic (phase 2), flag the other affected sites — fix them if in scope, mention them otherwise.

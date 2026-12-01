@@ -1,0 +1,32 @@
+name = "archify"
+version = "3.3.4"
+description = "Interactive HTML diagrams, one-page explainers, codebase Architecture Diagnosis and PR visuals (from tt-a1i/archify, Apache-2.0). The skills are prompt wrappers around the `archify` CLI (npm package `archify`, v3.3.4): Node.js >= 18 and `npm install -g archify` are required — the archify-setup skill performs and verifies the install, and an always-on rule records the prerequisite. Ships the archify and archify-pr skills (SKILL.md + references) plus the archify-setup skill. Run CLI commands as `archify <command>` (binary on PATH)."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/archify"
+[items.destinations]
+vibe = ".agents/skills/archify"
+gemini = ".gemini/skills/archify"
+
+[[items]]
+kind = "skill"
+source = "skills/archify-pr"
+[items.destinations]
+vibe = ".agents/skills/archify-pr"
+gemini = ".gemini/skills/archify-pr"
+
+[[items]]
+kind = "skill"
+source = "skills/archify-setup/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/archify-setup/SKILL.md"
+gemini = ".gemini/skills/archify-setup/SKILL.md"
+
+[[items]]
+kind = "rule"
+source = "rules/archify.md"
+[items.destinations]
+vibe = ".vibe/rules/archify.md"
+gemini = ".gemini/rules/archify.md"
