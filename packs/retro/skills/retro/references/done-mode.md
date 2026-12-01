@@ -307,12 +307,3 @@ commits; declare done with a ⏸ or ❌ in the table.
 **Ask first:** missing required tracker identity or policy after checking the owning context; removal of anything
 with unpushed work; any ticket transition that closes a ticket someone else
 owns.
-
-## Evals
-
-`../evals/done-gate-holds-on-unbooked-time.md` — the gate must refuse "done"
-when the retro or the booking is missing, even though the code task is
-complete.
-
-`../evals/done-gate-holds-on-unwritten-doc-fact.md` — the gate must refuse
-"done" while a B21 item has no URL and no recorded rejection.

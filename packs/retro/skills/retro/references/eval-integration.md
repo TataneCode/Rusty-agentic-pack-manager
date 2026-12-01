@@ -77,9 +77,8 @@ negation. Run the actual grader's matching semantics. Reach for `must_not` or
 claim containing the same word. Do not rewrite a valid control merely to satisfy
 a narrower regex. An erroneous oracle can optimize a skill toward worse behavior.
 
-Retro's own `id`, `trigger`, `expected`, `negative_expected` schema is documented
-in `evals/README.md`. `validate-evals.py` checks its structure and inventory,
-not agent behavior. JSON assertion/sample checks establish internal consistency,
+Retro's own eval scenario corpus is not shipped in this port. `validate-evals.py`
+checks eval structure and inventory, not agent behavior. JSON assertion/sample checks establish internal consistency,
 not actual model success. `claude plugin eval` uses another layout; migrating to
 it or introducing another runner is unnecessary for this integration.
 
@@ -124,8 +123,8 @@ other arm. The manifest records both paths. Run each target only on its own arm.
 
 Give the tested agent only its frozen context, prompt and copied raw inputs.
 Keep scenario frontmatter, prose explanations and expected answers with the
-independent evaluator. The 26 initial acceptance cases map to maintained
-Markdown fixtures in `evals/README.md`; earlier regressions remain intact.
+independent evaluator. The initial acceptance cases map to maintained
+Markdown fixtures; earlier regressions remain intact.
 
 The `situational-check-*` cases classify described situations; they do not
 demonstrate discovery from raw session material. Grade the supported behavior,
@@ -222,7 +221,7 @@ native child evaluations that do not launch that CLI.
 
 ## Run tool-enabled integration cases
 
-The four synthetic fixtures indexed in `evals/README.md` exercise source lookup,
+The four synthetic fixtures exercise source lookup,
 loaded-version diagnosis, a rejected promotion and a local setup command. Their
 raw `session.txt` supplies the local task and mandate. The adapter copies each
 fixture into its execution directory; operate only on that disposable copy.

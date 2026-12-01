@@ -289,7 +289,7 @@ Learning-Id: <retro-YYYYMMDD-slug>
 - **Symptom:** <observed problem, successful outcome or explicit valid decision>
 - **Cause:** <verified mechanism/prerequisites; label an unconfirmed explanation as a hypothesis>
 - **Required behavior:** <what the agent must do instead>
-- **Verification:** <eval id (`evals/evals.json` name) or checkpoint id (`checkpoints.yaml` key)>
+- **Verification:** <checkpoint id (`checkpoints.yaml` key)>
 
 ## Change
 
