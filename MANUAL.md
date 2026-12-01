@@ -215,4 +215,4 @@ command   = ".claude/commands/{name}.md"
 
 ## Embedded packs
 
-20 packs shipped: `tdd`, `code-review`, `debugging`, `security`, `planning`, `brainstorming`, `quality-gate`, `prd`, `work-slicing`, `parallel-agents`, `focus-adhd`, `learning` (feynman-learning, deep-research, fact-check, curriculum-planner), `vibe-wise` (learning mode skills with scripts), `vibe-wise-commands` (Gemini CLI slash commands for VibeWise), plus `ponytail`, `token-efficiency`, `ui-ux-pro-max`, `retro`, `clinique-du-code` and `llm-council` (converted from upstream repos, vibe + gemini).
+21 packs shipped: `tdd`, `code-review`, `debugging`, `security`, `planning`, `brainstorming`, `quality-gate`, `prd`, `work-slicing`, `parallel-agents`, `focus-adhd`, `learning` (feynman-learning, deep-research, fact-check, curriculum-planner), `vibe-wise` (learning mode skills with scripts), `vibe-wise-commands` (Gemini CLI slash commands for VibeWise), plus `ponytail`, `token-efficiency`, `ui-ux-pro-max`, `retro`, `clinique-du-code`, `llm-council` and `archify` (converted from upstream repos, vibe + gemini).
