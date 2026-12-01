@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Project Nutritionist"
+description = "The Project Nutritionist, a Code Clinic practitioner in plan mode (diagnosis only). Checks that the code in scope is necessary and sized for its real uses — dead code, speculative generality, over-engineering, reinvented wheels. Never modifies code. Use when asked whether code should exist, to hunt dead code, or to judge simplicity against actual usage. Applies the nutritionist skill in full."
+system_prompt_id = "nutritionist"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob"]

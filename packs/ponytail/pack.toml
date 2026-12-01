@@ -1,6 +1,6 @@
 name = "ponytail"
-version = "4.8.4"
-description = "Lazy senior dev mode (from SofDev007/claude_plugins ponytail, MIT): the simplest, shortest solution that actually works — YAGNI, stdlib first, no unrequested abstractions. 6 skills, one always-on rule, 6 commands."
+version = "5.3.3"
+description = "Lazy senior dev mode (from DietrichGebert/ponytail, MIT): the simplest, shortest solution that actually works — YAGNI, stdlib first, no unrequested abstractions. 6 skills, one always-on rule, 6 commands."
 cli = ["vibe", "gemini"]
 
 [[items]]

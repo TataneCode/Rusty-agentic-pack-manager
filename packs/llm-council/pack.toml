@@ -1,0 +1,11 @@
+name = "llm-council"
+version = "1.0.0"
+description = "Multi-perspective decision making (adapted from tenfoldmarc/llm-council-skill, methodology by Andrej Karpathy's LLM Council; upstream ships no license file): runs a question through 4 analysis profiles — Contrarian (t=0.2), Executor (t=0.3), First Principles (t=0.6), Expansionist (t=1.0) — spawned in parallel as sub-agents, then a judge sub-agent rules between the 4 opinions (agreement, clashes, binding recommendation, one next step). Ships the llm-council skill; the 4 profiles and the judge are orchestrated by the skill itself."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/llm-council/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/llm-council/SKILL.md"
+gemini = ".gemini/skills/llm-council/SKILL.md"

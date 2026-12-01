@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Code Clinic Surgeon"
+description = "The Code Clinic Surgeon, the only practitioner in build mode. Executes a validated prescription — Clinic findings the user approved, in whole or by ID — batch by batch, against a test baseline, and verifies every batch. Refuses to operate without a prescription and explicit consent. Use only when the user asks to operate on a Clinic report, or from /intensive-care. Applies the surgeon skill in full."
+system_prompt_id = "surgeon"
+safety = "safe"
+enabled_tools = ["read_file", "write_file", "search_replace", "grep", "glob", "bash"]

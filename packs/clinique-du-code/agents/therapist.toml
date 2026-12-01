@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Code Therapist"
+description = "The Code Therapist, a Code Clinic practitioner in plan mode (diagnosis only). Reviews code quality, architecture, refactorability and compliance with explicit requirements, and returns findings with IDs, locations, severities and trade-offs. Never modifies code. Use for a Code Clinic checkup or an explicit request for a Code Therapist review. Applies the code-therapist skill in full."
+system_prompt_id = "code-therapist"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob"]

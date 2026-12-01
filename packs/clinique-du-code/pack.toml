@@ -1,0 +1,123 @@
+name = "clinique-du-code"
+version = "1.0.0"
+description = "Post-development code clinic (from alexandrerodenas/la-clinique-du-code, MIT): a portable, manual clinic for code quality, test diagnostics, architecture hotspots, dead code, security and surgical refactoring. 8 skills (checkup, code-therapist, test-diagnostician, zone-of-pain, nutritionist, immunologist, surgeon, intensive-care), 6 sub-agents (therapist, diagnostician, radiologist, nutritionist, immunologist, surgeon) and /checkup, /intensive-care, /security-checkup commands. Read-only by default; the surgeon only operates on user-approved findings."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/checkup"
+[items.destinations]
+vibe = ".agents/skills/checkup"
+gemini = ".gemini/skills/checkup"
+
+[[items]]
+kind = "skill"
+source = "skills/code-therapist"
+[items.destinations]
+vibe = ".agents/skills/code-therapist"
+gemini = ".gemini/skills/code-therapist"
+
+[[items]]
+kind = "skill"
+source = "skills/test-diagnostician"
+[items.destinations]
+vibe = ".agents/skills/test-diagnostician"
+gemini = ".gemini/skills/test-diagnostician"
+
+[[items]]
+kind = "skill"
+source = "skills/zone-of-pain"
+[items.destinations]
+vibe = ".agents/skills/zone-of-pain"
+gemini = ".gemini/skills/zone-of-pain"
+
+[[items]]
+kind = "skill"
+source = "skills/nutritionist"
+[items.destinations]
+vibe = ".agents/skills/nutritionist"
+gemini = ".gemini/skills/nutritionist"
+
+[[items]]
+kind = "skill"
+source = "skills/immunologist"
+[items.destinations]
+vibe = ".agents/skills/immunologist"
+gemini = ".gemini/skills/immunologist"
+
+[[items]]
+kind = "skill"
+source = "skills/surgeon"
+[items.destinations]
+vibe = ".agents/skills/surgeon"
+gemini = ".gemini/skills/surgeon"
+
+[[items]]
+kind = "skill"
+source = "skills/intensive-care"
+[items.destinations]
+vibe = ".agents/skills/intensive-care"
+gemini = ".gemini/skills/intensive-care"
+
+[[items]]
+kind = "agent"
+source = "agents/therapist.toml"
+[items.destinations]
+vibe = ".vibe/agents/therapist.toml"
+gemini = ".gemini/agents/therapist.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/diagnostician.toml"
+[items.destinations]
+vibe = ".vibe/agents/diagnostician.toml"
+gemini = ".gemini/agents/diagnostician.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/radiologist.toml"
+[items.destinations]
+vibe = ".vibe/agents/radiologist.toml"
+gemini = ".gemini/agents/radiologist.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/nutritionist.toml"
+[items.destinations]
+vibe = ".vibe/agents/nutritionist.toml"
+gemini = ".gemini/agents/nutritionist.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/immunologist.toml"
+[items.destinations]
+vibe = ".vibe/agents/immunologist.toml"
+gemini = ".gemini/agents/immunologist.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/surgeon.toml"
+[items.destinations]
+vibe = ".vibe/agents/surgeon.toml"
+gemini = ".gemini/agents/surgeon.toml"
+
+[[items]]
+kind = "command"
+source = "commands/checkup.toml"
+[items.destinations]
+vibe = ".vibe/commands/checkup.toml"
+gemini = ".gemini/commands/checkup.toml"
+
+[[items]]
+kind = "command"
+source = "commands/intensive-care.toml"
+[items.destinations]
+vibe = ".vibe/commands/intensive-care.toml"
+gemini = ".gemini/commands/intensive-care.toml"
+
+[[items]]
+kind = "command"
+source = "commands/security-checkup.toml"
+[items.destinations]
+vibe = ".vibe/commands/security-checkup.toml"
+gemini = ".gemini/commands/security-checkup.toml"

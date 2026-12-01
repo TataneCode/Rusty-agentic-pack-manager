@@ -1,0 +1,2 @@
+description = "Code Clinic security checkup: the Immunologist reviews a change for threats an attacker can actually reach, each finding with an attack path. Read-only. Args: [path… | branch:<name>]"
+prompt = "Run the `immunologist` skill in full via the `immunologist` sub-agent. Scope requested: {{args}} (empty: the current session's work, else the uncommitted changes). Report only threats an attacker can actually reach, each with a concrete attack path. Read-only: never modify code."
