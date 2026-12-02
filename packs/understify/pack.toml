@@ -1,0 +1,39 @@
+name = "understify"
+version = "1.0.0"
+description = "Understand then visualize a codebase: graphify (Graphify-Labs/graphify, Apache-2.0) builds a local, deterministic, queryable knowledge graph of the repo (tree-sitter AST, `graphify-out/`, `graphify query` / `graphify path` with EXTRACTED/INFERRED confidence tags), and archify (tt-a1i/archify, Apache-2.0) turns that evidence into validated interactive HTML diagrams, one-page explainers, codebase Architecture Diagnosis and PR visuals. Ships the archify and archify-pr skills (prompt wrappers around the `archify` CLI, npm package `archify` v3.3.4: Node.js >= 18 and `npm install -g archify` required), the understify orchestration skill (graphify-first when `graphify-out/` exists; archify still validates every diagram against the source with `--repo-root`), and the understify-setup skill (installs both CLIs: `archify` via npm, `graphifyy[mcp]` via uv, `graphify install --platform gemini|agents`). Run CLI commands as `archify <command>` and `graphify <command>` (binaries on PATH)."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/archify"
+[items.destinations]
+vibe = ".agents/skills/archify"
+gemini = ".gemini/skills/archify"
+
+[[items]]
+kind = "skill"
+source = "skills/archify-pr"
+[items.destinations]
+vibe = ".agents/skills/archify-pr"
+gemini = ".gemini/skills/archify-pr"
+
+[[items]]
+kind = "skill"
+source = "skills/understify"
+[items.destinations]
+vibe = ".agents/skills/understify"
+gemini = ".gemini/skills/understify"
+
+[[items]]
+kind = "skill"
+source = "skills/understify-setup/SKILL.md"
+[items.destinations]
+vibe = ".agents/skills/understify-setup/SKILL.md"
+gemini = ".gemini/skills/understify-setup/SKILL.md"
+
+[[items]]
+kind = "rule"
+source = "rules/understify.md"
+[items.destinations]
+vibe = ".vibe/rules/understify.md"
+gemini = ".gemini/rules/understify.md"

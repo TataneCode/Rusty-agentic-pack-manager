@@ -10,7 +10,7 @@ metadata:
 # Archify
 
 > **Port note (rapm, Vibe CLI / Gemini CLI):** the CLI is installed globally
-> with `npm install -g archify` (see the `archify-setup` skill; requires
+> with `npm install -g archify` (see the `understify-setup` skill; requires
 > Node.js >= 18). In every command below, replace `node bin/archify.mjs` with
 > `archify` (binary on PATH). Schemas, examples and references resolve inside
 > the installed package (`$(npm root -g)/archify/`).
