@@ -11,7 +11,7 @@ metadata:
 
 > **Port note (rapm, Vibe CLI / Gemini CLI):** requires the `archify` skill
 > and the CLI installed globally (`npm install -g archify`, Node.js >= 18, see
-> the `archify-setup` skill). The wrapper below delegates to the core CLI:
+> the `understify-setup` skill). The wrapper below delegates to the core CLI:
 > with a global install, use `archify pr <command>` (binary on PATH) instead
 > of `node <archify-pr-root>/bin/archify-pr.mjs`.
 
