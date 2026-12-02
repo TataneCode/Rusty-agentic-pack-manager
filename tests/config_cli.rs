@@ -183,14 +183,37 @@ vibe = ".agents/skills/vo"
 }
 
 #[test]
-fn a_relative_packs_dir_is_rejected_with_the_config_path() {
+fn a_relative_packs_dir_resolves_next_to_the_executable() {
     let tmp = workspace();
-    write_config(&tmp, "packs_dir = \"relative/packs\"\n");
+    write_config(&tmp, "packs_dir = \"rel-packs\"\n");
+    // A relative packs_dir is appended to the directory of the rapm binary.
+    let exe_dir = Path::new(env!("CARGO_BIN_EXE_rapm"))
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let resolved = exe_dir.join("rel-packs");
+    let _ = fs::remove_dir_all(&resolved);
+
+    let base = tmp.path().join("my-pack");
+    fs::create_dir_all(base.join("rules")).unwrap();
+    fs::write(base.join("rules/x.md"), "rule").unwrap();
+    let output = rapm(tmp.path(), &["add", base.to_str().unwrap()]);
+    assert_eq!(output.status.code(), Some(0), "stderr: {}", stderr(&output));
+    assert!(resolved.join("my-pack/pack.toml").is_file());
+    // The XDG default library was not used.
+    assert!(!tmp.path().join("xdg/rapm/packs/my-pack").exists());
+
+    let _ = fs::remove_dir_all(&resolved);
+}
+
+#[test]
+fn a_tilde_packs_dir_is_rejected_with_the_config_path() {
+    let tmp = workspace();
+    write_config(&tmp, "packs_dir = \"~/packs\"\n");
     let output = rapm(tmp.path(), &["help"]);
     assert_eq!(output.status.code(), Some(1));
     let err = stderr(&output);
     assert!(err.contains("config.toml"), "stderr: {err}");
-    assert!(err.contains("absolute"), "stderr: {err}");
 }
 
 #[test]

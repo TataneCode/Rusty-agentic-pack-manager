@@ -3,9 +3,10 @@ use std::path::{Path, PathBuf};
 
 use crate::domain::pack::error::DomainError;
 
-/// Absolute, non-empty library directory, as read from the config file
-/// (`packs_dir`). `~` is rejected: no shell expansion happens inside a
-/// config file. A library root must not depend on the cwd.
+/// Non-empty library directory, as read from the config file (`packs_dir`).
+/// Absolute paths are used as-is; relative paths are allowed and resolved
+/// against the directory of the running executable by the config adapter.
+/// `~` is rejected: no shell expansion happens inside a config file.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LibraryPath(PathBuf);
 
@@ -14,7 +15,7 @@ impl LibraryPath {
         if path.as_os_str().is_empty() {
             return Err(DomainError::InvalidLibraryPath("(empty)".to_string()));
         }
-        if !path.is_absolute() {
+        if path.to_string_lossy().starts_with('~') {
             return Err(DomainError::InvalidLibraryPath(
                 path.to_string_lossy().into_owned(),
             ));
@@ -49,11 +50,13 @@ mod tests {
     }
 
     #[test]
-    fn library_path_rejects_relative_and_empty_paths() {
-        assert!(matches!(
-            LibraryPath::new(PathBuf::from("relative/packs")).unwrap_err(),
-            DomainError::InvalidLibraryPath(_)
-        ));
+    fn library_path_accepts_relative_paths() {
+        let path = LibraryPath::new(PathBuf::from("relative/packs")).unwrap();
+        assert_eq!(path.as_path(), Path::new("relative/packs"));
+    }
+
+    #[test]
+    fn library_path_rejects_tilde_and_empty_paths() {
         assert!(matches!(
             LibraryPath::new(PathBuf::from("~/packs")).unwrap_err(),
             DomainError::InvalidLibraryPath(_)
