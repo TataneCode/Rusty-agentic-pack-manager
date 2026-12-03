@@ -4,7 +4,9 @@ use std::path::PathBuf;
 /// optional: an absent config file means an empty config.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AppConfigDto {
-    /// Writable pack library root (absolute), when configured. Overrides
+    /// Writable pack library root, when configured. Always absolute once
+    /// loaded: a relative `packs_dir` from the config file is resolved
+    /// against the executable directory by the config adapter. Overrides
     /// the XDG default location.
     pub packs_dir: Option<PathBuf>,
     /// Default target CLI for installs (`CliId::as_str()`), when configured.

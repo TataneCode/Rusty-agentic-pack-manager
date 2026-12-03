@@ -70,7 +70,10 @@ impl fmt::Display for DomainError {
                 write!(f, "duplicate pack item source: {s}")
             }
             DomainError::InvalidLibraryPath(p) => {
-                write!(f, "invalid library path (absolute path required): {p}")
+                write!(
+                    f,
+                    "invalid library path (non-empty, leading '~' not allowed): {p}"
+                )
             }
         }
     }

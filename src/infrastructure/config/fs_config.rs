@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
@@ -18,8 +18,9 @@ struct RawConfig {
 
 /// Reads the user configuration file (`config.toml`). Read-only: the file
 /// is edited by hand, never written by the application. A missing file is
-/// an empty config; a malformed file or a relative `packs_dir` is an
-/// `InvalidConfig` naming the file.
+/// an empty config; a malformed file, an empty `packs_dir` or a `~` path is
+/// an `InvalidConfig` naming the file. A relative `packs_dir` is resolved
+/// against the directory of the running executable.
 pub struct FsConfigRepository {
     path: PathBuf,
 }
@@ -82,8 +83,20 @@ fn config_file_path(
     )
 }
 
-impl ConfigRepository for FsConfigRepository {
-    fn load(&self) -> Result<AppConfigDto, ApplicationError> {
+impl FsConfigRepository {
+    /// Directory of the running executable, used to resolve a relative
+    /// `packs_dir` (e.g. `packs_dir = "packs"` with rapm in `/bin/tools/`
+    /// means `/bin/tools/packs`).
+    fn current_exe_dir() -> Option<PathBuf> {
+        std::env::current_exe()
+            .ok()?
+            .parent()
+            .map(Path::to_path_buf)
+    }
+
+    /// Load with an explicit executable directory; `load()` uses the real
+    /// one. Pure resolution rule, kept separate for env-independent tests.
+    fn load_with_exe_dir(&self, exe_dir: Option<&Path>) -> Result<AppConfigDto, ApplicationError> {
         if !self.path.is_file() {
             return Ok(AppConfigDto::default());
         }
@@ -95,16 +108,33 @@ impl ConfigRepository for FsConfigRepository {
             toml::from_str(&raw).map_err(|err| self.invalid_config(err.to_string()))?;
         let packs_dir = match parsed.packs_dir {
             None => None,
-            Some(raw_dir) => Some(
-                LibraryPath::new(PathBuf::from(&raw_dir))
+            Some(raw_dir) => {
+                let path = LibraryPath::new(PathBuf::from(&raw_dir))
                     .map_err(|err| self.invalid_config(err.to_string()))?
-                    .into_path_buf(),
-            ),
+                    .into_path_buf();
+                Some(if path.is_absolute() {
+                    path
+                } else {
+                    let exe_dir = exe_dir.ok_or_else(|| {
+                        self.invalid_config(
+                            "relative packs_dir but the executable path is unavailable",
+                        )
+                    })?;
+                    exe_dir.join(&path)
+                })
+            }
         };
         Ok(AppConfigDto {
             packs_dir,
             default_cli: parsed.default_cli,
         })
+    }
+}
+
+impl ConfigRepository for FsConfigRepository {
+    fn load(&self) -> Result<AppConfigDto, ApplicationError> {
+        let exe_dir = Self::current_exe_dir();
+        self.load_with_exe_dir(exe_dir.as_deref())
     }
 }
 
@@ -165,14 +195,30 @@ default_cli = "gemini"
     }
 
     #[test]
-    fn relative_packs_dir_is_rejected() {
+    fn relative_packs_dir_is_resolved_against_the_executable_dir() {
         let tmp = TempDir::new().unwrap();
-        fs::write(
-            tmp.path().join("config.toml"),
-            "packs_dir = \"relative/packs\"\n",
-        )
-        .unwrap();
-        let err = repo_at(&tmp).load().unwrap_err();
+        fs::write(tmp.path().join("config.toml"), "packs_dir = \"packs\"\n").unwrap();
+        let dto = repo_at(&tmp)
+            .load_with_exe_dir(Some(Path::new("/bin/tools")))
+            .unwrap();
+        assert_eq!(dto.packs_dir, Some(PathBuf::from("/bin/tools/packs")));
+    }
+
+    #[test]
+    fn relative_packs_dir_without_an_executable_dir_is_an_error() {
+        let tmp = TempDir::new().unwrap();
+        fs::write(tmp.path().join("config.toml"), "packs_dir = \"packs\"\n").unwrap();
+        let err = repo_at(&tmp).load_with_exe_dir(None).unwrap_err();
+        assert!(matches!(err, ApplicationError::InvalidConfig { .. }));
+    }
+
+    #[test]
+    fn tilde_packs_dir_is_rejected() {
+        let tmp = TempDir::new().unwrap();
+        fs::write(tmp.path().join("config.toml"), "packs_dir = \"~/packs\"\n").unwrap();
+        let err = repo_at(&tmp)
+            .load_with_exe_dir(Some(Path::new("/bin/tools")))
+            .unwrap_err();
         assert!(matches!(err, ApplicationError::InvalidConfig { .. }));
     }
 
