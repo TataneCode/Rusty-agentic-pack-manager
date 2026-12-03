@@ -1,12 +1,14 @@
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::ffi::OsStr;
+use std::path::{Component, Path, PathBuf};
 
 use crate::domain::pack::error::DomainError;
 
 /// Non-empty library directory, as read from the config file (`packs_dir`).
 /// Absolute paths are used as-is; relative paths are allowed and resolved
 /// against the directory of the running executable by the config adapter.
-/// `~` is rejected: no shell expansion happens inside a config file.
+/// A leading `~` component is rejected: no shell expansion happens inside
+/// a config file (but a directory genuinely named `~backup` is allowed).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LibraryPath(PathBuf);
 
@@ -15,7 +17,7 @@ impl LibraryPath {
         if path.as_os_str().is_empty() {
             return Err(DomainError::InvalidLibraryPath("(empty)".to_string()));
         }
-        if path.to_string_lossy().starts_with('~') {
+        if matches!(path.components().next(), Some(Component::Normal(c)) if c == OsStr::new("~")) {
             return Err(DomainError::InvalidLibraryPath(
                 path.to_string_lossy().into_owned(),
             ));
@@ -56,14 +58,24 @@ mod tests {
     }
 
     #[test]
-    fn library_path_rejects_tilde_and_empty_paths() {
+    fn library_path_rejects_a_leading_tilde_component_and_empty_paths() {
         assert!(matches!(
             LibraryPath::new(PathBuf::from("~/packs")).unwrap_err(),
+            DomainError::InvalidLibraryPath(_)
+        ));
+        assert!(matches!(
+            LibraryPath::new(PathBuf::from("~")).unwrap_err(),
             DomainError::InvalidLibraryPath(_)
         ));
         assert!(matches!(
             LibraryPath::new(PathBuf::new()).unwrap_err(),
             DomainError::InvalidLibraryPath(_)
         ));
+    }
+
+    #[test]
+    fn library_path_allows_a_directory_genuinely_named_like_tilde() {
+        let path = LibraryPath::new(PathBuf::from("~backup/packs")).unwrap();
+        assert_eq!(path.as_path(), Path::new("~backup/packs"));
     }
 }

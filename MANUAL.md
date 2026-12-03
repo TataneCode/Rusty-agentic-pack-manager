@@ -29,7 +29,7 @@ Both the CLI and the TUI read one TOML file, edited by hand:
   default_cli = "vibe"                    # default target CLI of installs
   ```
 
-- A missing file means an empty config (no error); a malformed file, an empty `packs_dir` or a `~` path is an error naming the file.
+- A missing file means an empty config (no error); a malformed file, an empty `packs_dir` or a path starting with `~` is an error naming the file.
 - `packs_dir` replaces the user library (first read root and writable root, where `rapm add` writes); the other search locations stay. An absolute `packs_dir` is used as-is; a relative one is resolved against the directory containing the `rapm` executable (e.g. `packs_dir = "packs"` with rapm in `/bin/tools/` means `/bin/tools/packs`). `default_cli` must name a loaded CLI profile (`clis/*.toml`); when a pack does not declare it, the pack's first declared CLI is used.
 
 ## Adding a pack to the library: `rapm add <dir>`
