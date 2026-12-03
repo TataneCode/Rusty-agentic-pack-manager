@@ -88,7 +88,10 @@ impl FsConfigRepository {
     /// `packs_dir` (e.g. `packs_dir = "packs"` with rapm in `/bin/tools/`
     /// means `/bin/tools/packs`).
     fn current_exe_dir() -> Option<PathBuf> {
-        std::env::current_exe().ok()?.parent().map(Path::to_path_buf)
+        std::env::current_exe()
+            .ok()?
+            .parent()
+            .map(Path::to_path_buf)
     }
 
     /// Load with an explicit executable directory; `load()` uses the real
@@ -194,11 +197,7 @@ default_cli = "gemini"
     #[test]
     fn relative_packs_dir_is_resolved_against_the_executable_dir() {
         let tmp = TempDir::new().unwrap();
-        fs::write(
-            tmp.path().join("config.toml"),
-            "packs_dir = \"packs\"\n",
-        )
-        .unwrap();
+        fs::write(tmp.path().join("config.toml"), "packs_dir = \"packs\"\n").unwrap();
         let dto = repo_at(&tmp)
             .load_with_exe_dir(Some(Path::new("/bin/tools")))
             .unwrap();
@@ -208,11 +207,7 @@ default_cli = "gemini"
     #[test]
     fn relative_packs_dir_without_an_executable_dir_is_an_error() {
         let tmp = TempDir::new().unwrap();
-        fs::write(
-            tmp.path().join("config.toml"),
-            "packs_dir = \"packs\"\n",
-        )
-        .unwrap();
+        fs::write(tmp.path().join("config.toml"), "packs_dir = \"packs\"\n").unwrap();
         let err = repo_at(&tmp).load_with_exe_dir(None).unwrap_err();
         assert!(matches!(err, ApplicationError::InvalidConfig { .. }));
     }

@@ -1,5 +1,5 @@
-use std::fmt;
 use std::ffi::OsStr;
+use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 use crate::domain::pack::error::DomainError;
