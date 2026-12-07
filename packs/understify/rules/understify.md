@@ -1,9 +1,11 @@
 # understify — prerequisites and orchestration
 
-Sources: [tt-a1i/archify](https://github.com/tt-a1i/archify) (Apache-2.0) and
-[Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0).
+Sources: [tt-a1i/archify](https://github.com/tt-a1i/archify) (Apache-2.0),
+[Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (Apache-2.0)
+and [haydenschmitty/floorplan](https://github.com/haydenschmitty/floorplan)
+(MIT, skill and scripts vendored as-is).
 
-The `understify` pack combines two local-first tools:
+The `understify` pack combines three local-first tools:
 
 - **graphify** builds a queryable knowledge graph of the current repository
   (`graphify-out/`): deterministic tree-sitter AST extraction for code
@@ -44,3 +46,13 @@ The `understify` pack combines two local-first tools:
    hallucinated edge.
 3. Do not run `graphify extract` again on an unchanged repository; re-run it
    only after source changes, and keep the analysis scoped to the question.
+4. **floorplan** is the pack's interactive map: a zoomable node-graph of the
+   whole codebase (or several repos side by side) saved as a self-contained
+   `floorplan/index.html`, plus an automatic health check. The scripts are
+   vendored in the skill (Node.js >= 18, zero dependency): run them as
+   `node <skill-dir>/scripts/<script>.mjs <root>`, never commit `floorplan/`
+   (it ignores itself). Prefer graphify + archify for evidence-backed
+   diagrams of a slice; use floorplan when the user wants a whole-codebase
+   map to explore, onboard or share. The map's Ask bar needs the Claude Code
+   or Codex CLI on the machine; under Vibe CLI and Gemini CLI the map itself
+   works fully.

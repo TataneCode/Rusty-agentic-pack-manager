@@ -1,0 +1,18 @@
+name = "utilitiz"
+version = "1.0.0"
+description = "Cross-cutting writing and skill-engineering utilities, converted from upstream repos to run under Vibe CLI and Gemini CLI. humanizer (blader/humanizer, MIT, vendored as-is) rewrites AI-sounding text so it reads like the writer without changing what it says: 26 numbered patterns (not-X-but-Y, one-line closers, forced triads, dashes, inflation, chatbot residue), voice-matching from a writing sample, pasted-text / file / embedded modes, no runtime dependency. skill-creator (anthropics/skills, Apache-2.0, adapted) creates, improves and measures skills: draft, test prompts, qualitative + quantitative evals with variance analysis, eval viewer (generate_review.py, --static for headless), description-optimization loop; the eval scripts accept --cli claude (stream-json tool-use detection) or --cli gemini (skills staged in .gemini/skills/, first-line self-report detection), Python optional for the eval harness, packaging via package_skill.py."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/humanizer"
+[items.destinations]
+vibe = ".agents/skills/humanizer"
+gemini = ".gemini/skills/humanizer"
+
+[[items]]
+kind = "skill"
+source = "skills/skill-creator"
+[items.destinations]
+vibe = ".agents/skills/skill-creator"
+gemini = ".gemini/skills/skill-creator"
