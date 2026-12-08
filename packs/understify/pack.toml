@@ -1,6 +1,6 @@
 name = "understify"
-version = "1.0.0"
-description = "Understand then visualize a codebase: graphify (Graphify-Labs/graphify, Apache-2.0) builds a local, deterministic, queryable knowledge graph of the repo (tree-sitter AST, `graphify-out/`, `graphify query` / `graphify path` with EXTRACTED/INFERRED confidence tags), and archify (tt-a1i/archify, Apache-2.0) turns that evidence into validated interactive HTML diagrams, one-page explainers, codebase Architecture Diagnosis and PR visuals. Ships the archify and archify-pr skills (prompt wrappers around the `archify` CLI, npm package `archify` v3.3.4: Node.js >= 18 and `npm install -g archify` required), the understify orchestration skill (graphify-first when `graphify-out/` exists; archify still validates every diagram against the source with `--repo-root`), and the understify-setup skill (installs both CLIs: `archify` via npm, `graphifyy[mcp]` via uv, `graphify install --platform gemini|agents`). Run CLI commands as `archify <command>` and `graphify <command>` (binaries on PATH)."
+version = "1.1.0"
+description = "Understand then visualize a codebase: graphify (Graphify-Labs/graphify, Apache-2.0) builds a local, deterministic, queryable knowledge graph of the repo (tree-sitter AST, `graphify-out/`, `graphify query` / `graphify path` with EXTRACTED/INFERRED confidence tags), archify (tt-a1i/archify, Apache-2.0) turns that evidence into validated interactive HTML diagrams, one-page explainers, codebase Architecture Diagnosis and PR visuals, and floorplan (haydenschmitty/floorplan, MIT, vendored) draws an interactive zoomable node-graph map of the whole codebase (`floorplan/index.html`, self-contained, never committed) with a health check, screens view and recent-work highlights (Node.js >= 18, zero dependency scripts run by the agent; the map's Ask bar needs the Claude Code or Codex CLI). Ships the archify and archify-pr skills (prompt wrappers around the `archify` CLI, npm package `archify` v3.3.4: Node.js >= 18 and `npm install -g archify` required), the floorplan skill, the understify orchestration skill (graphify-first when `graphify-out/` exists; archify still validates every diagram against the source with `--repo-root`), and the understify-setup skill (installs both CLIs: `archify` via npm, `graphifyy[mcp]` via uv, `graphify install --platform gemini|agents`). Run CLI commands as `archify <command>` and `graphify <command>` (binaries on PATH)."
 cli = ["vibe", "gemini"]
 
 [[items]]
@@ -16,6 +16,13 @@ source = "skills/archify-pr"
 [items.destinations]
 vibe = ".agents/skills/archify-pr"
 gemini = ".gemini/skills/archify-pr"
+
+[[items]]
+kind = "skill"
+source = "skills/floorplan"
+[items.destinations]
+vibe = ".agents/skills/floorplan"
+gemini = ".gemini/skills/floorplan"
 
 [[items]]
 kind = "skill"
