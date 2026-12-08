@@ -13,17 +13,22 @@ The harness is language-agnostic: this skill is where the project pins its concr
 
 1. **Discover** before asking: read the manifests at the root (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `composer.json`, …), the CI config, the existing source layout. Propose detected values; ask only what discovery cannot resolve.
 2. **Collect**:
-   - `backend_language` — e.g. `python`, `node`, `go`, `rust`, `java`, `csharp`, `php` (+ framework if obvious).
+   - `backend_language` — e.g. `python`, `node`, `rust`, `dotnet` (+ framework if obvious).
    - `frontend_language` — e.g. `typescript`, `javascript`, `dart`, `kotlin`, `swift` (+ framework if obvious).
+   - `backend_framework_rule` / `frontend_framework_rule` — the harness ships ready-made framework best-practice rules in `rules/frameworks/`: back `dotnet` (.NET 10), `nest` (NestJS 12), `rust` (Axum), `python` (FastAPI); front `angular` (v22), `react` (19.x), `vue` (3.5). Pin the matching one(s); the stages then apply exactly these. A framework outside this list gets no rule — say so instead of improvising one.
    - `glossary` (optional) — `{ term = definition }`, the project's ubiquitous language (see `fullstack-glossary.md`).
    - `extra_rules` (optional) — paths to additional rule files the stages must load on top of the harness rules.
-   - `gate` (optional) — concrete commands: `format`, `lint`, `test`, `build`. Absent → the stages discover them from the manifests; state the fallback in the file.
+   - `gate` (optional) — concrete commands: `format`, `lint`, `test`, `build`. Absent → the framework rules name the preconfigured defaults per stack; record the chosen ones in the file.
+
+The framework rules are **preconfigured with the current LTS/stable versions** and carry the gate commands per stack — pinning one is the fastest way to a working configuration. Once the stack is pinned, the unused framework rules in the installed rules directory can be deleted to save context; the two chosen ones stay.
 3. **Write** the file (merge with an existing one; never drop keys the user set):
 
 ```toml
 # fullstack-harness configuration
-backend_language = "python"          # e.g. framework: "python/django"
+backend_language = "python"          # e.g. framework: "python/fastapi"
 frontend_language = "typescript"     # e.g. framework: "typescript/react"
+backend_framework_rule = "python"    # one of: dotnet, nest, rust, python
+frontend_framework_rule = "react"    # one of: angular, react, vue
 
 [glossary]
 Order = "A confirmed purchase, immutable once shipped"

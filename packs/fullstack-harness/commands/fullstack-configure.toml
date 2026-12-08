@@ -6,7 +6,7 @@ Request: {{args}}
 
 Procedure (configure skill):
 1. Discover before asking: read the root manifests (package.json, pyproject.toml, go.mod, Cargo.toml, pom.xml, composer.json, ...), the CI config, the source layout. Propose detected values.
-2. Collect: backend_language, frontend_language (+ framework if obvious), optional glossary ({ term = definition }), optional extra_rules (paths to additional rule files), optional gate commands (format, lint, test, build - absent means the stages discover them from the manifests).
+2. Collect: backend_language, frontend_language (+ framework if obvious), the framework rules - the harness ships them in `rules/frameworks/`: back dotnet (.NET 10), nest (NestJS 12), rust (Axum), python (FastAPI); front angular (v22), react (19.x), vue (3.5) - recorded as backend_framework_rule / frontend_framework_rule, optional glossary ({ term = definition }), optional extra_rules (paths to additional rule files), optional gate commands (format, lint, test, build - absent means the framework rule's preconfigured defaults).
 3. Show the resulting `fullstack.toml` to the user and wait for validation.
 4. Write (or merge into) `fullstack.toml` at the repository root. Never drop keys the user set. Write only this file: no scaffolding, no dependency installation.
 

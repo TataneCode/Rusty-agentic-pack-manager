@@ -102,6 +102,55 @@ vibe = ".vibe/rules/fullstack-quality.md"
 gemini = ".gemini/rules/fullstack-quality.md"
 
 [[items]]
+kind = "rule"
+source = "rules/frameworks/dotnet.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/dotnet.md"
+gemini = ".gemini/rules/frameworks/dotnet.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/nest.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/nest.md"
+gemini = ".gemini/rules/frameworks/nest.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/rust.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/rust.md"
+gemini = ".gemini/rules/frameworks/rust.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/python.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/python.md"
+gemini = ".gemini/rules/frameworks/python.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/angular.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/angular.md"
+gemini = ".gemini/rules/frameworks/angular.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/react.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/react.md"
+gemini = ".gemini/rules/frameworks/react.md"
+
+[[items]]
+kind = "rule"
+source = "rules/frameworks/vue.md"
+[items.destinations]
+vibe = ".vibe/rules/frameworks/vue.md"
+gemini = ".gemini/rules/frameworks/vue.md"
+
+[[items]]
 kind = "command"
 source = "commands/fullstack.toml"
 [items.destinations]
