@@ -15,20 +15,20 @@ The harness is language-agnostic: this skill is where the project pins its concr
 2. **Collect**:
    - `backend_language` — e.g. `python`, `node`, `rust`, `dotnet` (+ framework if obvious).
    - `frontend_language` — e.g. `typescript`, `javascript`, `dart`, `kotlin`, `swift` (+ framework if obvious).
-   - `backend_framework_rule` / `frontend_framework_rule` — the harness ships ready-made framework best-practice **skills** (loaded on demand, never as always-on context): back `dotnet` (.NET 10), `nest` (NestJS 12), `rust` (Axum), `python` (FastAPI); front `angular` (v22), `react` (19.x), `vue` (3.5). Pinning one writes the direct link (`fullstack-dotnet`, `fullstack-react`, …) into `fullstack.toml` — **this link is the only thing that loads the rule**: a stage reads the config, follows the link to the named framework skill, and applies it. Unpinned framework skills stay out of the context. A framework outside this list gets no rule — say so instead of improvising one.
+   - `backend_framework_rule` / `frontend_framework_rule` (optional) — a path or name pointing to the project's framework best-practice rules. The harness ships **samples** in the pack's `samples/` directory: back `dotnet` (.NET 10), `nest` (NestJS 12), `rust` (Axum), `python` (FastAPI); front `angular` (v22), `react` (19.x), `vue` (3.5). Nothing automated: the user copies or links a sample into the project (e.g. `docs/rules/` or the CLI's rules directory) and points the config at it. A framework with no sample gets no rule — say so instead of improvising one.
    - `glossary` (optional) — `{ term = definition }`, the project's ubiquitous language (see `fullstack-glossary.md`).
    - `extra_rules` (optional) — paths to additional rule files the stages must load on top of the harness rules.
-   - `gate` (optional) — concrete commands: `format`, `lint`, `test`, `build`. Absent → the framework rules name the preconfigured defaults per stack; record the chosen ones in the file.
+   - `gate` (optional) — concrete commands: `format`, `lint`, `test`, `build`. Absent → the stages discover them from the manifests; the samples name preconfigured defaults per stack. State the fallback in the file.
 
-The framework skills are **preconfigured with the current LTS/stable versions** and carry the gate commands per stack — pinning one is the fastest way to a working configuration, and only the pinned ones are ever loaded.
+The framework samples are **preconfigured with the current LTS/stable versions** and carry the gate commands per stack — copying one is the fastest way to a working configuration. It is a manual base: the harness never installs or loads them by itself.
 3. **Write** the file (merge with an existing one; never drop keys the user set):
 
 ```toml
 # fullstack-harness configuration
 backend_language = "python"          # e.g. framework: "python/fastapi"
 frontend_language = "typescript"     # e.g. framework: "typescript/react"
-backend_framework_rule = "fullstack-python"   # on-demand skill: fullstack-dotnet | fullstack-nest | fullstack-rust | fullstack-python
-frontend_framework_rule = "fullstack-react"   # on-demand skill: fullstack-angular | fullstack-react | fullstack-vue
+# backend_framework_rule = "docs/rules/python-fastapi.md"   # copied from the pack's samples/, user-managed
+# frontend_framework_rule = "docs/rules/react.md"            # copied from the pack's samples/, user-managed
 
 [glossary]
 Order = "A confirmed purchase, immutable once shipped"

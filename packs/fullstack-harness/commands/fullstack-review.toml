@@ -7,7 +7,7 @@ Scope: {{args}}
 Method (review skill):
 1. Inventory what changed: `git diff` (or the VCS equivalent) against the state before the pipeline, grouped backend / frontend / tests / config. Anything changed that no stage report explains is a finding.
 2. Plan conformance: the change implements the approved plan file from `plans/` - no unplanned feature, nothing from the scope silently missing; unrecorded deviations are findings.
-3. Rules compliance: check the diff against each harness rule (loaded as context - apply, do not restate): `fullstack-back`, `fullstack-front`, `fullstack-glossary`, `fullstack-testing`, and `fullstack-quality` (including its readability findings on over-factorization). Also load the framework skills pinned by `backend_framework_rule` / `frontend_framework_rule` in `fullstack.toml` and check the diff against them - unpinned framework skills stay out of the context.
+3. Rules compliance: check the diff against each harness rule (loaded as context - apply, do not restate): `fullstack-back`, `fullstack-front`, `fullstack-glossary`, `fullstack-testing`, and `fullstack-quality` (including its readability findings on over-factorization). Also check the framework rules the config points to (`backend_framework_rule` / `frontend_framework_rule`), if any.
 4. Re-run the quality gate yourself on the changes: format -> lint -> tests (-> build if artifacts), using the configured commands from `fullstack.toml` or the project's own tooling. Do not trust the stage's claim.
 5. Findings ranked blocker / major / minor per rule `fullstack-quality`, each with file:line, the problem, and the smallest proposed fix. Block only on impact.
 

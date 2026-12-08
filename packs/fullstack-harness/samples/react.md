@@ -1,13 +1,6 @@
----
-name: fullstack-react
-description: "Frontend framework rule for the fullstack-harness (React 19.x, pinned versions and gate commands). Loaded on demand by the frontend stage only when fullstack.toml pins frontend_framework_rule = "react". Use for any frontend change on this stack."
-user-invocable: true
-license: MIT
----
-
 # Framework rule — React
 
-This rule complements the harness core rules (`fullstack-front`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
+This rule complements the harness core rules (`fullstack-front`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It ships in the pack's `samples/` directory: a base the user copies or links into the project manually — nothing automated.
 
 ## Pre-configuration (pin these)
 

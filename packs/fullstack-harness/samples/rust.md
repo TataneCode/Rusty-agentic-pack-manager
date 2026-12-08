@@ -1,13 +1,6 @@
----
-name: fullstack-rust
-description: "Backend framework rule for the fullstack-harness (Rust + Axum 0.8, pinned versions and gate commands). Loaded on demand by the backend stage only when fullstack.toml pins backend_framework_rule = "rust". Use for any backend change on this stack."
-user-invocable: true
-license: MIT
----
-
 # Framework rule — Rust backend (Axum)
 
-This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
+This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It ships in the pack's `samples/` directory: a base the user copies or links into the project manually — nothing automated.
 
 ## Pre-configuration (pin these)
 

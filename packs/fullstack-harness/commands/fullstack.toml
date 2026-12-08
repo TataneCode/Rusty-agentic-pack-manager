@@ -8,8 +8,8 @@ Procedure:
 1. Read the harness configuration file `fullstack.toml` at the repository root. Missing or partial: run the configure skill first and let the user validate it.
 2. Load and apply the harness skill (fullstack-harness) for the orchestration contract: stages in order, handoff report between stages, resumable.
 3. Stage 1 - plan: apply the fullstack-plan skill - humanized plan saved in `plans/`, feedback loop with the user until the plan file carries `Status: approved`.
-4. Stage 2 - backend: apply the fullstack-backend skill, under rule `fullstack-back` plus the framework skill pinned by `backend_framework_rule` in `fullstack.toml` (on-demand load; plus `fullstack-testing`, `fullstack-quality`), gate green, stage report.
-5. Stage 3 - frontend: apply the fullstack-frontend skill, under rule `fullstack-front` plus the pinned frontend framework skill, gate green, stage report.
+4. Stage 2 - backend: apply the fullstack-backend skill, under rule `fullstack-back` (plus the framework rule the config points to, if any; plus `fullstack-testing`, `fullstack-quality`), gate green, stage report.
+5. Stage 3 - frontend: apply the fullstack-frontend skill, under rule `fullstack-front`, gate green, stage report.
 6. Stage 4 - review: apply the fullstack-review skill - review saved in `reviews/`, feedback loop (fix blockers, re-run the gate, update the review file) until the verdict is ready.
 
 The harness rules (`fullstack-back`, `fullstack-front`, `fullstack-glossary`, `fullstack-testing`, `fullstack-quality`) are loaded as context: apply them; do not restate them.

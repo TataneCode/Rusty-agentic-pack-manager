@@ -1,6 +1,6 @@
 name = "fullstack-harness"
 version = "1.0.0"
-description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules, with feedback loops: the humanized plan is saved in plans/ and iterated until approval, the review is saved in reviews/ and looped until the verdict is ready. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules. Framework best-practice rules (.NET, Nest, Rust/Axum, Python/FastAPI, Angular, React, Vue - LTS/stable preconfigured) ship as on-demand skills: loaded only when fullstack.toml pins the direct link, never as always-on context."
+description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules, with feedback loops: the humanized plan is saved in plans/ and iterated until approval, the review is saved in reviews/ and looped until the verdict is ready. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules. Framework best-practice samples (.NET, Nest, Rust/Axum, Python/FastAPI, Angular, React, Vue - LTS/stable preconfigured) ship in samples/ at the pack root: a manual base for the user, not installed by rapm."
 cli = ["vibe", "gemini"]
 
 [[items]]
@@ -44,55 +44,6 @@ source = "skills/fullstack-review"
 [items.destinations]
 vibe = ".agents/skills/fullstack-review"
 gemini = ".gemini/skills/fullstack-review"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-dotnet"
-[items.destinations]
-vibe = ".agents/skills/fullstack-dotnet"
-gemini = ".gemini/skills/fullstack-dotnet"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-nest"
-[items.destinations]
-vibe = ".agents/skills/fullstack-nest"
-gemini = ".gemini/skills/fullstack-nest"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-rust"
-[items.destinations]
-vibe = ".agents/skills/fullstack-rust"
-gemini = ".gemini/skills/fullstack-rust"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-python"
-[items.destinations]
-vibe = ".agents/skills/fullstack-python"
-gemini = ".gemini/skills/fullstack-python"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-angular"
-[items.destinations]
-vibe = ".agents/skills/fullstack-angular"
-gemini = ".gemini/skills/fullstack-angular"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-react"
-[items.destinations]
-vibe = ".agents/skills/fullstack-react"
-gemini = ".gemini/skills/fullstack-react"
-
-[[items]]
-kind = "skill"
-source = "skills/fullstack-vue"
-[items.destinations]
-vibe = ".agents/skills/fullstack-vue"
-gemini = ".gemini/skills/fullstack-vue"
 
 [[items]]
 kind = "agent"

@@ -19,12 +19,11 @@ Stage 2 of the harness. Implements the backend tasks of the approved plan saved 
 
 1. **Load the plan file** from `plans/`; re-read its backend tasks and the back/front contract. The contract is fixed: implement it exactly; if it cannot be implemented as planned, stop, update the plan file with the deviation, and say why before coding.
 2. **Read the target modules entirely** before modifying them; list the places your change must reach (callers, tests, fixtures, config, migrations).
-3. **Load the framework rule pinned in `fullstack.toml`** — read `backend_framework_rule`; if it names a framework skill (`fullstack-dotnet`, `fullstack-nest`, `fullstack-rust`, `fullstack-python`), load that skill and apply it for the whole stage. Unpinned → no framework rule is loaded; say so in one line.
-4. **Implement under rule `fullstack-back`** and the pinned framework rule: domain-first, strictly inward dependencies, the language's idioms, YAGNI/KISS/SOLID with judgment.
-5. **Readability discipline (rule `fullstack-back`)**: humanly readable code over factorization — no premature abstraction, no helper that only shortens.
-6. **Tests alongside (rule `fullstack-testing`)**: the planned unit tests, the contract integration test. A bugfix starts with its failing regression test.
-7. **Run the gate (rule `fullstack-quality` and the pinned framework rule's commands)**: format → lint → tests, all green. Red gate = the stage is not done.
-8. **Report** with the stage report format (see `fullstack-harness`): done, gate, skipped/risks, and the contract facts the frontend stage needs.
+3. **Implement under rule `fullstack-back`** (plus the framework rule the config points to, if any): domain-first, strictly inward dependencies, the language's idioms, YAGNI/KISS/SOLID with judgment.
+4. **Readability discipline (rule `fullstack-back`)**: humanly readable code over factorization — no premature abstraction, no helper that only shortens.
+5. **Tests alongside (rule `fullstack-testing`)**: the planned unit tests, the contract integration test. A bugfix starts with its failing regression test.
+6. **Run the gate (rule `fullstack-quality`)**: format → lint → tests, all green. Red gate = the stage is not done.
+7. **Report** with the stage report format (see `fullstack-harness`): done, gate, skipped/risks, and the contract facts the frontend stage needs.
 
 ## Rules
 

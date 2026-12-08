@@ -1,13 +1,6 @@
----
-name: fullstack-nest
-description: "Backend framework rule for the fullstack-harness (NestJS 12 / Node 22 LTS, pinned versions and gate commands). Loaded on demand by the backend stage only when fullstack.toml pins backend_framework_rule = "nest". Use for any backend change on this stack."
-user-invocable: true
-license: MIT
----
-
 # Framework rule — NestJS (Node.js + TypeScript)
 
-This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
+This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It ships in the pack's `samples/` directory: a base the user copies or links into the project manually — nothing automated.
 
 ## Pre-configuration (pin these)
 
