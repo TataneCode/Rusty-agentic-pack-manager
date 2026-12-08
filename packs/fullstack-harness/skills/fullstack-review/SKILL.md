@@ -23,6 +23,7 @@ The whole harness change: backend + frontend + tests + config. Identify it with 
    - `fullstack-glossary`: same terms front and back, contract unchanged across the boundary.
    - `fullstack-testing`: the risky logic got a behavior-named test that fails when it breaks.
    - `fullstack-quality`: over-factorization (helpers that only shorten, wrappers that only forward, premature DRY, indirection a reader must trace) is a finding to simplify.
+   - Pinned framework skills: load the framework skills named by `backend_framework_rule` / `frontend_framework_rule` in `fullstack.toml` and check the diff against them too — unpinned ones are never loaded.
 4. **Re-run the quality gate (rule `fullstack-quality`)** on the changes: format → lint → tests (→ build if artifacts). Do not trust the stage's claim; run it.
 
 ## Output — saved review

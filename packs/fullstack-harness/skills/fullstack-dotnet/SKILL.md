@@ -1,6 +1,13 @@
+---
+name: fullstack-dotnet
+description: "Backend framework rule for the fullstack-harness (.NET 10 / ASP.NET Core, pinned versions and gate commands). Loaded on demand by the backend stage only when fullstack.toml pins backend_framework_rule = "dotnet". Use for any backend change on this stack."
+user-invocable: true
+license: MIT
+---
+
 # Framework rule — .NET (ASP.NET Core)
 
-Backend rule for the fullstack-harness when `backend_language = "dotnet"`. Complements `fullstack-back`; it never replaces it.
+This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
 
 ## Pre-configuration (pin these)
 

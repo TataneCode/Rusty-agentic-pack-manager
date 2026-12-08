@@ -1,6 +1,13 @@
+---
+name: fullstack-rust
+description: "Backend framework rule for the fullstack-harness (Rust + Axum 0.8, pinned versions and gate commands). Loaded on demand by the backend stage only when fullstack.toml pins backend_framework_rule = "rust". Use for any backend change on this stack."
+user-invocable: true
+license: MIT
+---
+
 # Framework rule — Rust backend (Axum)
 
-Backend rule for the fullstack-harness when `backend_language = "rust"`. The recommended backend framework is **Axum** (Tokio team, `axum 0.8.x`, MSRV 1.80) — the de-facto default for new Rust services; Actix Web remains a valid choice when the repo already uses it. Complements `fullstack-back`; it never replaces it.
+This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
 
 ## Pre-configuration (pin these)
 

@@ -7,8 +7,8 @@ Task: {{args}}
 Procedure (frontend skill):
 1. Load the approved plan file from `plans/`; re-read its frontend tasks and the backend stage's handoff (contract facts, names). The frontend does not rename the backend's terms - rule `fullstack-glossary`.
 2. Read the target modules entirely before modifying them; check the existing house components to reuse before creating anything.
-3. Read `fullstack.toml` for the frontend language, glossary, extra rules and gate commands.
-4. Implement under rule `fullstack-front` (modular architecture, state layering, readability discipline) in the configured language's idioms; rules `fullstack-testing` and `fullstack-quality` are loaded as context - apply them; do not restate them.
+3. Read `fullstack.toml` for the frontend language, glossary, extra rules and gate commands; load the framework skill pinned by `frontend_framework_rule` (fullstack-angular | fullstack-react | fullstack-vue) - unpinned framework skills stay out of the context.
+4. Implement under rule `fullstack-front` plus the pinned framework rule (modular architecture, state layering, readability discipline) in the configured language's idioms; rules `fullstack-testing` and `fullstack-quality` are loaded as context - apply them; do not restate them.
 5. Tests alongside per rule `fullstack-testing`: user-visible behavior (render, interaction, accessible output), no internal state snapshots.
 6. Run the quality gate per rule `fullstack-quality`: format -> lint -> tests, all green.
 7. Report (stage report): done, gate results, skipped/risks, and the points the review should dig into.

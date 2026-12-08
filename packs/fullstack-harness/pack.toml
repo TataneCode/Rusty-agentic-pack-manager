@@ -1,6 +1,6 @@
 name = "fullstack-harness"
 version = "1.0.0"
-description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules, with feedback loops: the humanized plan is saved in plans/ and iterated until approval, the review is saved in reviews/ and looped until the verdict is ready. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules."
+description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules, with feedback loops: the humanized plan is saved in plans/ and iterated until approval, the review is saved in reviews/ and looped until the verdict is ready. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules. Framework best-practice rules (.NET, Nest, Rust/Axum, Python/FastAPI, Angular, React, Vue - LTS/stable preconfigured) ship as on-demand skills: loaded only when fullstack.toml pins the direct link, never as always-on context."
 cli = ["vibe", "gemini"]
 
 [[items]]
@@ -44,6 +44,55 @@ source = "skills/fullstack-review"
 [items.destinations]
 vibe = ".agents/skills/fullstack-review"
 gemini = ".gemini/skills/fullstack-review"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-dotnet"
+[items.destinations]
+vibe = ".agents/skills/fullstack-dotnet"
+gemini = ".gemini/skills/fullstack-dotnet"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-nest"
+[items.destinations]
+vibe = ".agents/skills/fullstack-nest"
+gemini = ".gemini/skills/fullstack-nest"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-rust"
+[items.destinations]
+vibe = ".agents/skills/fullstack-rust"
+gemini = ".gemini/skills/fullstack-rust"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-python"
+[items.destinations]
+vibe = ".agents/skills/fullstack-python"
+gemini = ".gemini/skills/fullstack-python"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-angular"
+[items.destinations]
+vibe = ".agents/skills/fullstack-angular"
+gemini = ".gemini/skills/fullstack-angular"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-react"
+[items.destinations]
+vibe = ".agents/skills/fullstack-react"
+gemini = ".gemini/skills/fullstack-react"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-vue"
+[items.destinations]
+vibe = ".agents/skills/fullstack-vue"
+gemini = ".gemini/skills/fullstack-vue"
 
 [[items]]
 kind = "agent"
@@ -100,55 +149,6 @@ source = "rules/fullstack-quality.md"
 [items.destinations]
 vibe = ".vibe/rules/fullstack-quality.md"
 gemini = ".gemini/rules/fullstack-quality.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/dotnet.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/dotnet.md"
-gemini = ".gemini/rules/frameworks/dotnet.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/nest.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/nest.md"
-gemini = ".gemini/rules/frameworks/nest.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/rust.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/rust.md"
-gemini = ".gemini/rules/frameworks/rust.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/python.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/python.md"
-gemini = ".gemini/rules/frameworks/python.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/angular.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/angular.md"
-gemini = ".gemini/rules/frameworks/angular.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/react.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/react.md"
-gemini = ".gemini/rules/frameworks/react.md"
-
-[[items]]
-kind = "rule"
-source = "rules/frameworks/vue.md"
-[items.destinations]
-vibe = ".vibe/rules/frameworks/vue.md"
-gemini = ".gemini/rules/frameworks/vue.md"
 
 [[items]]
 kind = "command"

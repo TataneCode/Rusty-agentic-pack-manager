@@ -1,6 +1,13 @@
+---
+name: fullstack-vue
+description: "Frontend framework rule for the fullstack-harness (Vue 3.5, pinned versions and gate commands). Loaded on demand by the frontend stage only when fullstack.toml pins frontend_framework_rule = "vue". Use for any frontend change on this stack."
+user-invocable: true
+license: MIT
+---
+
 # Framework rule — Vue
 
-Frontend rule for the fullstack-harness when `frontend_language` is Vue. Complements `fullstack-front`; it never replaces it.
+This rule complements the harness core rules (`fullstack-front`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
 
 ## Pre-configuration (pin these)
 

@@ -1,6 +1,13 @@
+---
+name: fullstack-python
+description: "Backend framework rule for the fullstack-harness (Python 3.13/3.14 + FastAPI, pinned versions and gate commands). Loaded on demand by the backend stage only when fullstack.toml pins backend_framework_rule = "python". Use for any backend change on this stack."
+user-invocable: true
+license: MIT
+---
+
 # Framework rule — Python backend (FastAPI)
 
-Backend rule for the fullstack-harness when `backend_language = "python"`. The recommended backend framework is **FastAPI** (current `0.16x` line, on **Python 3.13/3.14**) — the de-facto default for typed Python APIs; Django/Django REST remains a valid choice when the repo already uses it (admin, ORM, batteries). Complements `fullstack-back`; it never replaces it.
+This rule complements the harness core rules (`fullstack-back`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
 
 ## Pre-configuration (pin these)
 

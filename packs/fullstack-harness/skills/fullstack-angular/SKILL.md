@@ -1,6 +1,13 @@
+---
+name: fullstack-angular
+description: "Frontend framework rule for the fullstack-harness (Angular 22, pinned versions and gate commands). Loaded on demand by the frontend stage only when fullstack.toml pins frontend_framework_rule = "angular". Use for any frontend change on this stack."
+user-invocable: true
+license: MIT
+---
+
 # Framework rule — Angular
 
-Frontend rule for the fullstack-harness when `frontend_language` is Angular. Complements `fullstack-front`; it never replaces it.
+This rule complements the harness core rules (`fullstack-front`, `fullstack-testing`, `fullstack-quality`); it never replaces them. It is loaded **on demand** — it stays out of the context until `fullstack.toml` pins it and a stage follows the link.
 
 ## Pre-configuration (pin these)
 

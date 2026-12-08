@@ -19,8 +19,8 @@ Read the harness configuration file `fullstack.toml` at the repository root.
 ## Stages, in order
 
 1. **Plan** — `fullstack-plan`: frame the need, produce the humanized plan, **save it in `plans/`** and iterate with the user until it is approved. No code before approval.
-2. **Backend** — `fullstack-backend`: implement the backend tasks of the saved plan via the backend dev agent, under rule `fullstack-back`.
-3. **Frontend** — `fullstack-frontend`: implement the frontend tasks via the frontend dev agent, under rule `fullstack-front`.
+2. **Backend** — `fullstack-backend`: implement the backend tasks of the saved plan via the backend dev agent, under rule `fullstack-back` plus the framework skill pinned by `backend_framework_rule` (loaded on demand — unpinned framework skills stay out of the context).
+3. **Frontend** — `fullstack-frontend`: implement the frontend tasks via the frontend dev agent, under rule `fullstack-front` plus the framework skill pinned by `frontend_framework_rule`.
 4. **Review** — `fullstack-review`: review the whole change via the reviewer agent, **save the review in `reviews/`** and loop until the verdict is ready.
 
 Stage order is default, not dogma: a pure-frontend or pure-backend feature skips the absent stage — say so in one line instead of inventing work.
