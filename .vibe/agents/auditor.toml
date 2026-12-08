@@ -1,14 +1,10 @@
 agent_type = "agent"
 display_name = "Auditor"
 description = "Analyzes the produced code of rusty-agentic-pack-manager (audit skill): per-layer rules compliance, technical debt, DDD violations. Structured report, strict read-only. Never fixes."
-safety = "safe"
 system_prompt_id = "auditor"
 
 [tools.read_file]
-permission = "always"
-
-[tools.grep]
-permission = "always"
+permission = "ask"
 
 [tools.bash]
 permission = "ask"

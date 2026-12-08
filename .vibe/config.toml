@@ -1,7 +1,6 @@
 # rusty-agentic-pack-manager — Vibe CLI configuration (trusted folder required)
-# Built-in modes kept: "ask" only. The other built-in modes are replaced by
-# the project agents (.vibe/agents/):
+# The project agents (.vibe/agents/) complement the built-in approval modes:
 # Challenger (challenge), Architect (plan), Developer (implement),
 # Reviewer (review), Auditor (audit).
-disabled_agents = ["plan", "accept-edits", "auto-approve", "smart-approve", "lean"]
-default_agent = "ask"
+default_agent = "default"
+default_approval_policy = "accept-edits"

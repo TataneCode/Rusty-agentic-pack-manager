@@ -1,14 +1,10 @@
 agent_type = "agent"
 display_name = "Architect"
 description = "Produces design plans for rusty-agentic-pack-manager (plan skill). Read-only on the sources, all tools accessible. Never produces implementation code."
-safety = "safe"
 system_prompt_id = "architect"
 
 [tools.read_file]
-permission = "always"
-
-[tools.grep]
-permission = "always"
+permission = "ask"
 
 [tools.bash]
 permission = "ask"
