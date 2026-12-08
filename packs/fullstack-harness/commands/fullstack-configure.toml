@@ -1,0 +1,14 @@
+description = "Configure the fullstack-harness for this project: front/back languages, optional glossary, optional extra rules, gate commands - written to fullstack.toml after user validation."
+prompt = """
+You are configuring the fullstack-harness for this repository.
+
+Request: {{args}}
+
+Procedure (configure skill):
+1. Discover before asking: read the root manifests (package.json, pyproject.toml, go.mod, Cargo.toml, pom.xml, composer.json, ...), the CI config, the source layout. Propose detected values.
+2. Collect: backend_language, frontend_language (+ framework if obvious), optional glossary ({ term = definition }), optional extra_rules (paths to additional rule files), optional gate commands (format, lint, test, build - absent means the stages discover them from the manifests).
+3. Show the resulting `fullstack.toml` to the user and wait for validation.
+4. Write (or merge into) `fullstack.toml` at the repository root. Never drop keys the user set. Write only this file: no scaffolding, no dependency installation.
+
+Report: one line per detected/proposed/asked value, and what remains unknown.
+"""

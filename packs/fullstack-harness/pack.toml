@@ -1,0 +1,144 @@
+name = "fullstack-harness"
+version = "1.0.0"
+description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules."
+cli = ["vibe", "gemini"]
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-harness"
+[items.destinations]
+vibe = ".agents/skills/fullstack-harness"
+gemini = ".gemini/skills/fullstack-harness"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-configure"
+[items.destinations]
+vibe = ".agents/skills/fullstack-configure"
+gemini = ".gemini/skills/fullstack-configure"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-plan"
+[items.destinations]
+vibe = ".agents/skills/fullstack-plan"
+gemini = ".gemini/skills/fullstack-plan"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-backend"
+[items.destinations]
+vibe = ".agents/skills/fullstack-backend"
+gemini = ".gemini/skills/fullstack-backend"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-frontend"
+[items.destinations]
+vibe = ".agents/skills/fullstack-frontend"
+gemini = ".gemini/skills/fullstack-frontend"
+
+[[items]]
+kind = "skill"
+source = "skills/fullstack-review"
+[items.destinations]
+vibe = ".agents/skills/fullstack-review"
+gemini = ".gemini/skills/fullstack-review"
+
+[[items]]
+kind = "agent"
+source = "agents/fullstack-backend-dev.toml"
+[items.destinations]
+vibe = ".vibe/agents/fullstack-backend-dev.toml"
+gemini = ".gemini/agents/fullstack-backend-dev.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/fullstack-frontend-dev.toml"
+[items.destinations]
+vibe = ".vibe/agents/fullstack-frontend-dev.toml"
+gemini = ".gemini/agents/fullstack-frontend-dev.toml"
+
+[[items]]
+kind = "agent"
+source = "agents/fullstack-reviewer.toml"
+[items.destinations]
+vibe = ".vibe/agents/fullstack-reviewer.toml"
+gemini = ".gemini/agents/fullstack-reviewer.toml"
+
+[[items]]
+kind = "rule"
+source = "rules/fullstack-back.md"
+[items.destinations]
+vibe = ".vibe/rules/fullstack-back.md"
+gemini = ".gemini/rules/fullstack-back.md"
+
+[[items]]
+kind = "rule"
+source = "rules/fullstack-front.md"
+[items.destinations]
+vibe = ".vibe/rules/fullstack-front.md"
+gemini = ".gemini/rules/fullstack-front.md"
+
+[[items]]
+kind = "rule"
+source = "rules/fullstack-glossary.md"
+[items.destinations]
+vibe = ".vibe/rules/fullstack-glossary.md"
+gemini = ".gemini/rules/fullstack-glossary.md"
+
+[[items]]
+kind = "rule"
+source = "rules/fullstack-testing.md"
+[items.destinations]
+vibe = ".vibe/rules/fullstack-testing.md"
+gemini = ".gemini/rules/fullstack-testing.md"
+
+[[items]]
+kind = "rule"
+source = "rules/fullstack-quality.md"
+[items.destinations]
+vibe = ".vibe/rules/fullstack-quality.md"
+gemini = ".gemini/rules/fullstack-quality.md"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack.toml"
+gemini = ".gemini/commands/fullstack.toml"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack-configure.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack-configure.toml"
+gemini = ".gemini/commands/fullstack-configure.toml"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack-plan.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack-plan.toml"
+gemini = ".gemini/commands/fullstack-plan.toml"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack-back.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack-back.toml"
+gemini = ".gemini/commands/fullstack-back.toml"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack-front.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack-front.toml"
+gemini = ".gemini/commands/fullstack-front.toml"
+
+[[items]]
+kind = "command"
+source = "commands/fullstack-review.toml"
+[items.destinations]
+vibe = ".vibe/commands/fullstack-review.toml"
+gemini = ".gemini/commands/fullstack-review.toml"
