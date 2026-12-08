@@ -1,31 +1,17 @@
 agent_type = "agent"
 display_name = "Developer"
 description = "Implements and verifies rusty-agentic-pack-manager code (implement skill) from an approved Architect plan. Never produces a plan. Never commits or pushes without user agreement."
-safety = "neutral"
 system_prompt_id = "developer"
 
 [tools.read_file]
-permission = "always"
-
-[tools.grep]
-permission = "always"
+permission = "ask"
 
 [tools.write_file]
-permission = "always"
+permission = "ask"
 
 [tools.edit]
-permission = "always"
+permission = "ask"
 
-# Shell auto-approve equivalent: exact-prefix allowlist.
-# Tout le reste — notamment `git commit`, `git push`, `gh pr create` —
-# passe par le prompt utilisateur (accord explicite requis).
+# Bash stays in ask mode: commits, pushes and PR creation require explicit approval.
 [tools.bash]
 permission = "ask"
-allowlist = [
-  "cd", "echo", "ls", "cat", "head", "tail", "grep", "find", "tree", "whoami",
-  "cargo",
-  "rustup",
-  "git status", "git diff", "git log", "git show", "git branch", "git add", "git stash",
-  "gh pr view", "gh pr diff", "gh pr checks", "gh pr status",
-  "gh run list", "gh run view", "gh run watch",
-]

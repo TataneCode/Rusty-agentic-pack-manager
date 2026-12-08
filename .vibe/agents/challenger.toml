@@ -1,14 +1,10 @@
 agent_type = "agent"
 display_name = "Challenger"
 description = "Brings a critical eye to the user request before planning (challenge skill): restatement, blocking ambiguities, scope creep, minimal scope. Read-only. Produces neither plan nor code."
-safety = "safe"
 system_prompt_id = "challenger"
 
 [tools.read_file]
-permission = "always"
-
-[tools.grep]
-permission = "always"
+permission = "ask"
 
 [tools.bash]
 permission = "ask"

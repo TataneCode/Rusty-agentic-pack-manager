@@ -1,14 +1,10 @@
 agent_type = "agent"
 display_name = "Reviewer"
 description = "Reviews rusty-agentic-pack-manager developments (review skill): GitHub PR in Vibe Code, branch diff in CLI. Strict read-only, verification against rules/. Produces neither plan nor code."
-safety = "safe"
 system_prompt_id = "reviewer"
 
 [tools.read_file]
-permission = "always"
-
-[tools.grep]
-permission = "always"
+permission = "ask"
 
 [tools.bash]
 permission = "ask"

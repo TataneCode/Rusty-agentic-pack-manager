@@ -198,7 +198,7 @@ fn all_shipped_packs_plan_an_install_for_every_declared_cli() {
     let resolver = CliProfileService::new(Box::new(profiles), Box::new(content));
 
     let packs = repository.list().unwrap();
-    assert_eq!(packs.len(), 22, "the 22 shipped packs must load");
+    assert_eq!(packs.len(), 23, "the 23 shipped packs must load");
 
     let tmp = TempDir::new().unwrap();
     let target = tmp.path().join("repo");

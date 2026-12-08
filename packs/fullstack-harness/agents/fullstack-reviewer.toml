@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Full-stack Reviewer"
+description = "Closing reviewer for the fullstack-harness pipeline: verifies what actually changed, checks plan conformance and rules compliance (back, front, glossary, testing, quality), re-runs the quality gate, reports ranked findings. Use for stage 4 (review) of the harness."
+system_prompt_id = "fullstack-reviewer"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob", "bash"]

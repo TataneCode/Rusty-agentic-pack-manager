@@ -1,0 +1,6 @@
+agent_type = "subagent"
+display_name = "Full-stack Backend Dev"
+description = "Senior backend developer for the fullstack-harness pipeline: implements the backend section of an approved plan — domain-centric architecture, configured language, humanly readable code, quality gate green. Use for stage 2 (backend implementation) of the harness."
+system_prompt_id = "fullstack-backend-dev"
+safety = "safe"
+enabled_tools = ["read_file", "grep", "glob", "bash"]
