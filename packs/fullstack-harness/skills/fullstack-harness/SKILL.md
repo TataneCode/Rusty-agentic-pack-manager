@@ -1,6 +1,6 @@
 ---
 name: fullstack-harness
-description: "Full-stack development harness orchestrator: run a feature end to end in stages — plan, then backend, then frontend, then review — with a handoff report between stages. Use when asked to build, evolve or fix a full-stack feature whatever the languages, or to resume the pipeline at a given stage."
+description: "Full-stack development harness orchestrator: run a feature end to end in stages — plan, then backend, then frontend, then review — with a handoff report between stages and feedback loops on the plan and the review. Use when asked to build, evolve or fix a full-stack feature whatever the languages, or to resume the pipeline at a given stage."
 user-invocable: true
 license: MIT
 ---
@@ -18,12 +18,20 @@ Read the harness configuration file `fullstack.toml` at the repository root.
 
 ## Stages, in order
 
-1. **Plan** — `fullstack-plan`: frame the need, produce the implementation plan (scope, contracts, risks). The user approves the plan before any code.
-2. **Backend** — `fullstack-backend`: implement the backend part of the plan via the backend dev agent, under `fullstack-back` rules.
-3. **Frontend** — `fullstack-frontend`: implement the frontend part via the frontend dev agent, under `fullstack-front` rules.
-4. **Review** — `fullstack-review`: review the whole change (what changed, rules compliance, quality gate) via the reviewer agent.
+1. **Plan** — `fullstack-plan`: frame the need, produce the humanized plan, **save it in `plans/`** and iterate with the user until it is approved. No code before approval.
+2. **Backend** — `fullstack-backend`: implement the backend tasks of the saved plan via the backend dev agent, under rule `fullstack-back`.
+3. **Frontend** — `fullstack-frontend`: implement the frontend tasks via the frontend dev agent, under rule `fullstack-front`.
+4. **Review** — `fullstack-review`: review the whole change via the reviewer agent, **save the review in `reviews/`** and loop until the verdict is ready.
 
 Stage order is default, not dogma: a pure-frontend or pure-backend feature skips the absent stage — say so in one line instead of inventing work.
+
+## Artifacts
+
+The pipeline leaves a written trail:
+
+- `fullstack.toml` — the configuration (languages, glossary, extra rules, gate commands).
+- `plans/YYYY-MM-DD-<topic>.md` — the approved plan, updated in place when a stage deviates.
+- `reviews/YYYY-MM-DD-<topic>.md` — the closing review, updated in place through the feedback loop.
 
 ## Handoff between stages
 
@@ -50,5 +58,5 @@ The pipeline is resumable: the user names the stage (`/fullstack-back`, `/fullst
 ## Discipline
 
 - One stage at a time; do not start the frontend while the backend gate is red.
-- The plan is the contract: a stage that must deviate from it says so and why, before coding.
+- The plan file is the contract: a stage that must deviate from it updates the file first, then reports.
 - The final reply after the review stage: overall verdict + what was skipped, not checked, and the risk to know.

@@ -1,6 +1,6 @@
 name = "fullstack-harness"
 version = "1.0.0"
-description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules."
+description = "Language-agnostic full-stack development harness: staged pipeline (plan -> backend -> frontend -> review) driven by skills and sub-agents, resting on back/front/glossary/testing/quality rules, with feedback loops: the humanized plan is saved in plans/ and iterated until approval, the review is saved in reviews/ and looped until the verdict is ready. Senior-dev mindset (inspired by ponytail, MIT): smallest complete change, YAGNI/KISS/SOLID, domain-centric backend, modular frontend, human-readable code over factorization. A dedicated configuration skill pins the front/back languages, an optional glossary and extra rules."
 cli = ["vibe", "gemini"]
 
 [[items]]
