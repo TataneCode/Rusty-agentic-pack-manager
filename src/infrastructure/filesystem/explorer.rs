@@ -36,6 +36,12 @@ impl ExplorerRepository for FsExplorer {
         })
     }
 
+    fn is_dir(&self, path: &str) -> Result<bool, ApplicationError> {
+        std::fs::metadata(path)
+            .map(|metadata| metadata.is_dir())
+            .map_err(|e| io_err(path, e))
+    }
+
     fn create_dir(&self, parent: &str, name: &str) -> Result<(), ApplicationError> {
         let target = Path::new(parent).join(name);
         std::fs::create_dir(&target).map_err(|e| io_err(&target.to_string_lossy(), e))
@@ -164,6 +170,22 @@ mod tests {
             .entries
             .iter()
             .any(|e| e.name == "file.txt" && !e.is_dir));
+    }
+
+    #[test]
+    fn is_dir_reports_directories_files_and_missing_paths() {
+        let tmp = TempDir::new().unwrap();
+        fs::create_dir(tmp.path().join("dir")).unwrap();
+        fs::write(tmp.path().join("file.txt"), "hi").unwrap();
+        assert!(FsExplorer
+            .is_dir(tmp.path().join("dir").to_str().unwrap())
+            .unwrap());
+        assert!(!FsExplorer
+            .is_dir(tmp.path().join("file.txt").to_str().unwrap())
+            .unwrap());
+        assert!(FsExplorer
+            .is_dir(tmp.path().join("missing").to_str().unwrap())
+            .is_err());
     }
 
     #[test]

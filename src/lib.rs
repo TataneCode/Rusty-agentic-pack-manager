@@ -65,7 +65,6 @@ pub mod infrastructure {
 
 pub mod presentation {
     pub mod cli;
-    pub mod library;
     pub mod tui {
         pub mod app;
         pub mod common;

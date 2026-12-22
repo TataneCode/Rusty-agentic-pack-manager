@@ -16,14 +16,15 @@ use rusty_agentic_pack_manager::infrastructure::config::fs_config::FsConfigRepos
 use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
     FsExplorer, FsInstallDestination,
 };
-use rusty_agentic_pack_manager::infrastructure::filesystem::library::FsLibraryInitializer;
+use rusty_agentic_pack_manager::infrastructure::filesystem::library::{
+    FsLibraryInitializer, PackLibrary,
+};
 use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::scan::FsBaseDirScanner;
 use rusty_agentic_pack_manager::infrastructure::pack::writer::FsPackWriter;
 use rusty_agentic_pack_manager::presentation::cli;
-use rusty_agentic_pack_manager::presentation::library::PackLibrary;
 use rusty_agentic_pack_manager::presentation::tui::app::App;
 use rusty_agentic_pack_manager::presentation::tui::event::EventHandler;
 use rusty_agentic_pack_manager::presentation::tui::split_view;
@@ -139,7 +140,8 @@ fn main() -> Result<()> {
             None
         };
         let pack = build_pack_service(&library, config.default_cli.clone())?;
-        match cli::run(&args, &pack, admin.as_ref()) {
+        let cwd = std::env::current_dir().context("cannot read current directory")?;
+        match cli::run(&args, &pack, admin.as_ref(), &cwd) {
             Ok(code) => std::process::exit(code),
             Err(err) => {
                 eprintln!("error: {err}");

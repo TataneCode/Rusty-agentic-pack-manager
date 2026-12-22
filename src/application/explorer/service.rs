@@ -23,6 +23,11 @@ impl ExplorerService {
         Ok(listing)
     }
 
+    /// Whether `path` is an existing directory (delegates to the repository).
+    pub fn is_dir(&self, path: &str) -> Result<bool, ApplicationError> {
+        self.repository.is_dir(path)
+    }
+
     /// Create a folder inside `parent`; reject empty and path-like names.
     pub fn create_dir(&self, parent: &str, name: &str) -> Result<(), ApplicationError> {
         self.validate_name(parent, name)?;
@@ -98,6 +103,16 @@ mod tests {
         let listing = service.list("/x").unwrap();
         let names: Vec<&str> = listing.entries.iter().map(|e| e.name.as_str()).collect();
         assert_eq!(names, vec!["bdir", "zdir", "afile"]);
+    }
+
+    #[test]
+    fn is_dir_delegates_to_the_repository() {
+        let mut repo = MockExplorerRepository::new();
+        repo.expect_is_dir()
+            .with(mockall::predicate::eq("/x"))
+            .returning(|_| Ok(true));
+        let service = ExplorerService::new(Box::new(repo));
+        assert!(service.is_dir("/x").unwrap());
     }
 
     fn expect_no_write(repo: &mut MockExplorerRepository) {

@@ -226,9 +226,13 @@ impl App {
             return;
         }
         let next = self.current_dir.join(name);
-        if next.is_dir() {
-            self.current_dir = next;
-            self.refresh_dir();
+        match self.explorer.is_dir(&next.to_string_lossy()) {
+            Ok(true) => {
+                self.current_dir = next;
+                self.refresh_dir();
+            }
+            Ok(false) => {}
+            Err(err) => self.show_error(err.to_string()),
         }
     }
 

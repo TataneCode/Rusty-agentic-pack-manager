@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::application::error::ApplicationError;
 use crate::application::pack::service::PackService;
@@ -85,6 +85,7 @@ pub fn run(
     args: &[String],
     pack: &PackService,
     admin: Option<&PackAdminService>,
+    cwd: &Path,
 ) -> Result<i32, ApplicationError> {
     match parse(args)? {
         None => Ok(0),
@@ -93,7 +94,7 @@ pub fn run(
             Ok(0)
         }
         Some(CliCommand::Install(options)) => {
-            let dest = resolve_dest(&options.dest)?;
+            let dest = resolve_dest(&options.dest, cwd);
             let cli = pack.default_cli(&options.pack)?;
             let result = pack.install(&options.pack, &cli, &dest, options.force)?;
             println!(
@@ -103,7 +104,7 @@ pub fn run(
             Ok(0)
         }
         Some(CliCommand::Uninstall(options)) => {
-            let dest = resolve_dest(&options.dest)?;
+            let dest = resolve_dest(&options.dest, cwd);
             let cli = pack.default_cli(&options.pack)?;
             let result = pack.uninstall(&options.pack, &cli, &dest)?;
             println!(
@@ -153,17 +154,13 @@ pub fn run(
     }
 }
 
-/// `--dest` defaults to the current directory (same convention as the TUI,
-/// which starts in the cwd).
-fn resolve_dest(dest: &Option<PathBuf>) -> Result<String, ApplicationError> {
+/// `--dest` defaults to the process working directory (same convention as
+/// the TUI, which starts in the cwd), resolved by the caller — the DI point
+/// in `main.rs` — so this module stays free of environment access.
+fn resolve_dest(dest: &Option<PathBuf>, cwd: &Path) -> String {
     match dest {
-        Some(dir) => Ok(dir.to_string_lossy().into_owned()),
-        None => std::env::current_dir()
-            .map(|dir| dir.to_string_lossy().into_owned())
-            .map_err(|err| ApplicationError::Io {
-                path: ".".to_string(),
-                source: err,
-            }),
+        Some(dir) => dir.to_string_lossy().into_owned(),
+        None => cwd.to_string_lossy().into_owned(),
     }
 }
 
