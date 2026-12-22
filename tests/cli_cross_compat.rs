@@ -173,11 +173,9 @@ fn wired(packs_root: &Path) -> PackService {
         Box::new(repository),
         Box::new(FsInstallDestination::new(vec![packs_root.to_path_buf()])),
         Box::new(FsInstallIndexRepository),
+        CliProfileService::new(Box::new(profiles), Box::new(content)),
+        None,
     )
-    .with_profiles(CliProfileService::new(
-        Box::new(profiles),
-        Box::new(content),
-    ))
 }
 
 #[test]
