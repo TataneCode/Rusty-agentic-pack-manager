@@ -18,7 +18,7 @@ use rusty_agentic_pack_manager::application::pack::traits::{
 };
 use rusty_agentic_pack_manager::application::pack_view::traits::PackContentRepository;
 use rusty_agentic_pack_manager::domain::cli_profile::value_objects::CliId;
-use rusty_agentic_pack_manager::domain::pack::error::plan_install;
+use rusty_agentic_pack_manager::domain::pack::plan::plan_copies;
 use rusty_agentic_pack_manager::infrastructure::cli_profile::loader::FsCliProfileRepository;
 use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::FsInstallDestination;
 use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
@@ -207,7 +207,7 @@ fn all_shipped_packs_plan_an_install_for_every_declared_cli() {
             let resolved = resolver
                 .resolve_pack(pack, cli)
                 .unwrap_or_else(|err| panic!("resolve {} for {}: {err}", pack.name, cli));
-            let plan = plan_install(&resolved, cli, &target)
+            let plan = plan_copies(&resolved, cli, &target)
                 .unwrap_or_else(|err| panic!("plan {} for {}: {err}", pack.name, cli));
             assert!(
                 !plan.is_empty(),
@@ -252,7 +252,7 @@ fn shipped_profiles_render_a_valid_destination_for_every_shipped_item() {
                     )
                 });
                 assert!(
-                    rusty_agentic_pack_manager::domain::pack::error::validate_item_destination(
+                    rusty_agentic_pack_manager::domain::pack::plan::validate_item_destination(
                         &rendered
                     )
                     .is_ok(),

@@ -3,10 +3,11 @@ pub mod domain {
     pub mod config {
         pub mod value_objects;
     }
+    pub mod error;
     pub mod pack {
         pub mod entity;
-        pub mod error;
         pub mod installed;
+        pub mod plan;
         pub mod value_objects;
     }
 }

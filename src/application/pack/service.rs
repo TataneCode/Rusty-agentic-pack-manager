@@ -10,9 +10,10 @@ use crate::application::pack::traits::{
     InstallDestination, InstallIndexRepository, PackRepository,
 };
 use crate::domain::cli_profile::value_objects::CliId;
+use crate::domain::error::DomainError;
 use crate::domain::pack::entity::Pack;
-use crate::domain::pack::error::{plan_install, DomainError, PlannedCopy};
 use crate::domain::pack::installed::InstalledPack;
+use crate::domain::pack::plan::{plan_copies, PlannedCopy};
 
 /// Application service for the packs panel: list, install (traced in the
 /// target's install index), uninstall from the index, and list the
@@ -226,7 +227,7 @@ impl PackService {
         };
 
         let root = Path::new(target_root).to_path_buf();
-        let plan = plan_install(&pack, &cli, &root)?;
+        let plan = plan_copies(&pack, &cli, &root)?;
         Ok((pack, cli, root, plan))
     }
 
@@ -274,11 +275,9 @@ fn relative_to_root(root: &Path, destination: &Path) -> Result<PathBuf, Applicat
         .strip_prefix(root)
         .map(Path::to_path_buf)
         .map_err(|_| {
-            ApplicationError::Domain(
-                crate::domain::pack::error::DomainError::InstallPathOutsideTarget(
-                    destination.to_string_lossy().into_owned(),
-                ),
-            )
+            ApplicationError::Domain(crate::domain::error::DomainError::InstallPathOutsideTarget(
+                destination.to_string_lossy().into_owned(),
+            ))
         })
 }
 
@@ -288,8 +287,8 @@ mod tests {
     use crate::application::pack::traits::{
         MockInstallDestination, MockInstallIndexRepository, MockPackRepository,
     };
+    use crate::domain::error::DomainError;
     use crate::domain::pack::entity::{Pack, PackItem};
-    use crate::domain::pack::error::DomainError;
     use crate::domain::pack::value_objects::{PackItemKind, PackName, PackVersion, TargetCliMap};
     use std::path::PathBuf;
 

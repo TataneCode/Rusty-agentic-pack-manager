@@ -49,8 +49,8 @@ mod tests {
     use crate::application::cli_profile::traits::MockCliProfileRepository;
     use crate::application::pack_view::traits::MockPackContentRepository;
     use crate::domain::cli_profile::profile::{CliProfile, DestinationTemplates};
+    use crate::domain::error::DomainError;
     use crate::domain::pack::entity::PackItem;
-    use crate::domain::pack::error::DomainError;
     use crate::domain::pack::value_objects::{PackItemKind, PackName, PackVersion, TargetCliMap};
     use std::path::PathBuf;
 

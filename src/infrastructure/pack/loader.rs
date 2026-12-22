@@ -390,9 +390,7 @@ claude = ".claude/skills/tdd/SKILL.md"
         let err = empty.find("custom").unwrap_err();
         assert!(matches!(
             err,
-            ApplicationError::Domain(crate::domain::pack::error::DomainError::UnknownCliProfile(
-                _
-            ))
+            ApplicationError::Domain(crate::domain::error::DomainError::UnknownCliProfile(_))
         ));
     }
 

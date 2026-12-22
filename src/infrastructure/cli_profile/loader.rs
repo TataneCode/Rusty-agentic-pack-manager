@@ -138,7 +138,7 @@ impl CliProfileRepository for FsCliProfileRepository {
             }
         }
         Err(ApplicationError::Domain(
-            crate::domain::pack::error::DomainError::UnknownCliProfile(id.as_str().to_string()),
+            crate::domain::error::DomainError::UnknownCliProfile(id.as_str().to_string()),
         ))
     }
 
@@ -231,9 +231,7 @@ command = ".vibe/commands/{name}.toml"
         let err = repo.find(&CliId::new("nope").unwrap()).unwrap_err();
         assert!(matches!(
             err,
-            ApplicationError::Domain(crate::domain::pack::error::DomainError::UnknownCliProfile(
-                _
-            ))
+            ApplicationError::Domain(crate::domain::error::DomainError::UnknownCliProfile(_))
         ));
     }
 

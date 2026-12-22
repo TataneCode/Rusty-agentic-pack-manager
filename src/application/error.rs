@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 
 #[derive(Debug, Error)]
 pub enum ApplicationError {

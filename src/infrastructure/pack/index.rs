@@ -242,9 +242,9 @@ paths = ["../outside"]
         let err = repo.load(tmp.path().to_str().unwrap()).unwrap_err();
         assert!(matches!(
             err,
-            ApplicationError::Domain(
-                crate::domain::pack::error::DomainError::InstallPathOutsideTarget(_)
-            )
+            ApplicationError::Domain(crate::domain::error::DomainError::InstallPathOutsideTarget(
+                _
+            ))
         ));
     }
 }
