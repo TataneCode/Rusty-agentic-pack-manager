@@ -829,3 +829,30 @@ fn viewer_opens_on_pack_toml() {
     );
     assert!(!viewer.lines.is_empty(), "manifest content is loaded");
 }
+
+#[test]
+fn corrupt_install_index_surfaces_an_error_popup_at_startup() {
+    let tmp = TempDir::new().unwrap();
+    let packs_dir = tmp.path().join("packs");
+    fs::create_dir_all(&packs_dir).unwrap();
+    make_pack(&packs_dir);
+    let start = tmp.path().join("start");
+    fs::create_dir_all(&start).unwrap();
+    fs::write(start.join("packs_index.toml"), "not valid toml [[[").unwrap();
+
+    let mut app = wire_app(&packs_dir, &start, &tmp.path().join("clis"));
+    // E18 #16: the unreadable index surfaces as an error popup instead of
+    // a silently empty Installed panel.
+    match &app.popup {
+        Some(Popup::Error(message)) => assert!(message.contains("install index"), "{message}"),
+        Some(_) => panic!("expected an error popup"),
+        None => panic!("expected an error popup, got none"),
+    }
+    // The healthy pack list still rendered.
+    assert!(!app.packs.is_empty());
+    let snapshot = render_snapshot(&mut app);
+    assert!(
+        snapshot.contains("Error"),
+        "popup not rendered:\n{snapshot}"
+    );
+}

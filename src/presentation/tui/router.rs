@@ -199,7 +199,9 @@ impl App {
             KeyCode::Up | KeyCode::Char('k') => dialog.selected_yes = true,
             KeyCode::Down | KeyCode::Char('j') => dialog.selected_yes = false,
             KeyCode::Enter => {
-                let dialog = self.confirm.take().unwrap();
+                let Some(dialog) = self.confirm.take() else {
+                    return;
+                };
                 if dialog.selected_yes {
                     match &dialog.kind {
                         ConfirmKind::Delete { name } => {
@@ -428,5 +430,127 @@ impl App {
             }
             Err(err) => self.show_error(err.to_string()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::presentation::tui::app::fixtures::{ctrl_c, key, test_app};
+    use crossterm::event::KeyCode;
+
+    fn confirm(kind: ConfirmKind, selected_yes: bool) -> ConfirmDialog {
+        ConfirmDialog {
+            message: "Sure?".to_string(),
+            selected_yes,
+            kind,
+        }
+    }
+
+    #[test]
+    fn confirm_escape_closes_the_dialog_without_action() {
+        let mut app = test_app(|repo| {
+            repo.expect_remove().never();
+        });
+        app.confirm = Some(confirm(
+            ConfirmKind::Delete {
+                name: "x".to_string(),
+            },
+            false,
+        ));
+        app.dispatch(&key(KeyCode::Esc));
+        assert!(app.confirm.is_none());
+    }
+
+    #[test]
+    fn confirm_enter_on_no_closes_without_action() {
+        let mut app = test_app(|repo| {
+            repo.expect_remove().never();
+        });
+        app.confirm = Some(confirm(
+            ConfirmKind::Delete {
+                name: "x".to_string(),
+            },
+            false,
+        ));
+        app.dispatch(&key(KeyCode::Enter));
+        assert!(app.confirm.is_none());
+    }
+
+    #[test]
+    fn confirm_enter_on_yes_dispatches_the_delete_and_refreshes() {
+        let mut app = test_app(|repo| {
+            repo.expect_remove()
+                .times(1)
+                .with(
+                    mockall::predicate::eq("/start"),
+                    mockall::predicate::eq("x"),
+                )
+                .returning(|_, _| Ok(()));
+        });
+        app.confirm = Some(confirm(
+            ConfirmKind::Delete {
+                name: "x".to_string(),
+            },
+            true,
+        ));
+        app.dispatch(&key(KeyCode::Enter));
+        assert!(app.confirm.is_none());
+        // The remove expectation (verified at drop) proves the dispatch;
+        // refresh_dir ran against the mocked empty listing.
+    }
+
+    #[test]
+    fn confirm_enter_on_yes_reports_an_unknown_uninstall_as_an_error_popup() {
+        let mut app = test_app(|_| {});
+        app.confirm = Some(confirm(
+            ConfirmKind::Uninstall {
+                name: "tdd".to_string(),
+                cli: "vibe".to_string(),
+            },
+            true,
+        ));
+        app.dispatch(&key(KeyCode::Enter));
+        assert!(app.confirm.is_none());
+        match &app.popup {
+            Some(Popup::Error(_)) => {}
+            _ => panic!("expected an error popup for the unknown install"),
+        }
+    }
+
+    #[test]
+    fn confirm_arrow_keys_drive_the_selection() {
+        let mut app = test_app(|_| {});
+        app.confirm = Some(confirm(
+            ConfirmKind::Delete {
+                name: "x".to_string(),
+            },
+            false,
+        ));
+        app.dispatch(&key(KeyCode::Right));
+        assert!(app.confirm.as_ref().unwrap().selected_yes);
+        app.dispatch(&key(KeyCode::Left));
+        assert!(!app.confirm.as_ref().unwrap().selected_yes);
+        app.dispatch(&key(KeyCode::Up));
+        assert!(app.confirm.as_ref().unwrap().selected_yes);
+        app.dispatch(&key(KeyCode::Down));
+        assert!(!app.confirm.as_ref().unwrap().selected_yes);
+    }
+
+    #[test]
+    fn a_mapped_key_closes_a_popup_before_reaching_the_panels() {
+        let mut app = test_app(|_| {});
+        app.popup = Some(Popup::Help);
+        app.dispatch(&key(KeyCode::Down));
+        assert!(app.popup.is_none());
+        assert_eq!(app.focus, Focus::Packs);
+    }
+
+    #[test]
+    fn ctrl_c_quits_from_any_state() {
+        let mut app = test_app(|_| {});
+        app.popup = Some(Popup::Help);
+        app.dispatch(&ctrl_c());
+        assert!(app.quit);
     }
 }

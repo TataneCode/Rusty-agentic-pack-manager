@@ -289,3 +289,38 @@ fn render_popups(frame: &mut Frame, app: &App) {
         None => {}
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::presentation::tui::app::fixtures::test_app;
+
+    #[test]
+    fn cli_label_capitalizes_the_first_letter() {
+        assert_eq!(cli_label("vibe"), "Vibe");
+        assert_eq!(cli_label("gemini"), "Gemini");
+        assert_eq!(cli_label("opencode"), "Opencode");
+    }
+
+    #[test]
+    fn cli_label_keeps_an_empty_id_empty() {
+        assert_eq!(cli_label(""), "");
+    }
+
+    #[test]
+    fn render_shows_the_empty_state_of_every_panel() {
+        let mut app = test_app(|_| {});
+        let backend = ratatui::backend::TestBackend::new(100, 24);
+        let mut terminal = ratatui::Terminal::new(backend).unwrap();
+        terminal.draw(|frame| render(frame, &mut app)).unwrap();
+        let buffer = terminal.backend().buffer();
+        let mut text = String::new();
+        for cell in buffer.content() {
+            text.push_str(cell.symbol());
+        }
+        assert!(text.contains("Rusty Agentic Pack Manager"));
+        assert!(text.contains("No packs found"));
+        assert!(text.contains("None installed"));
+        assert!(text.contains("(empty)"));
+    }
+}
