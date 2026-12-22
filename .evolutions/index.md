@@ -5,7 +5,7 @@ l'audit d'architecture (frontière fronts CLI/TUI). Chaque évolution a sa fiche
 dans ce répertoire.
 
 **Règle de numérotation — le numéro E0X EST la priorité d'exécution.** Les évolutions
-sont ordonnées de E01 (à faire en premier) à E14 (en dernier) ; ce fichier fait foi.
+sont ordonnées de E01 (à faire en premier) à E21 (en dernier) ; ce fichier fait foi.
 Le statut évolue : `proposé` → `planifié` (plan approuvé dans `docs/plans/`) →
 `en cours` → `livré` (PR mergée) → `archivé`.
 
@@ -34,6 +34,24 @@ E07 sont notés supersédés.
 | E12 | Fichier de configuration (`packs_dir`, `default_cli`) lu par CLI et TUI | [e12-fichier-configuration.md](e12-fichier-configuration.md) | en cours | [docs/plans/e12-fichier-configuration.md](../docs/plans/e12-fichier-configuration.md) | — | Remplace le brouillon `pack-library-config.md` ; ADR-0001 |
 | E13 | `rapm add <dir>` / `rapm remove <name>` + kind `rules` | [e13-ajout-par-repertoire.md](e13-ajout-par-repertoire.md) | en cours | [docs/plans/e13-ajout-par-repertoire.md](../docs/plans/e13-ajout-par-repertoire.md) | — | Scan `agents/ skills/ rules/ commands/` → `pack.toml` généré ; ADR-0001 |
 | E14 | Log ADR (`docs/adr/`) + archivage de la génération 1 | [e14-log-adr.md](e14-log-adr.md) | en cours | [ADR-0001](../docs/adr/0001-refonte-cli-config-ajout-par-repertoire.md) | — | Ce changement même |
+
+## Génération 3 — corrections issues de l'audit (AUDIT.md, PR #22)
+
+Les évolutions E15–E21 corrigent les findings de [AUDIT.md](../AUDIT.md) (audit en
+lecture seule, constats validés par la review de la PR #22). La numérotation suit
+l'ordre d'exécution des lots du plan de correction approuvé ; chaque lot attend son
+go explicite avant réalisation. Fiches et plans rédigés en anglais (aligné sur
+AUDIT.md et la réserve de review PR #22).
+
+| Priorité | Évolution | Fiche | Statut | Plan | PR | Notes |
+|---|---|---|---|---|---|---|
+| E15 | Durcir le test d'architecture + sortir PackLibrary de la présentation | [e15-architecture-garde-fou.md](e15-architecture-garde-fou.md) | proposé | [docs/plans/e15-harden-architecture-test.md](../docs/plans/e15-harden-architecture-test.md) | — | Findings #1, #2, #14, #11 ; détecte aussi router.rs:229 et cli.rs:161 |
+| E16 | Domaine : scinder error.rs, DomainError à la racine, renommages | [e16-domaine-error-split.md](e16-domaine-error-split.md) | proposé | [docs/plans/e16-domain-error-split.md](../docs/plans/e16-domain-error-split.md) | — | Findings #9, #10, #12, #13 |
+| E17 | Application : PackService (find→DTO, constructeur, fallback) + rollback install | [e17-application-pack-service.md](e17-application-pack-service.md) | proposé | [docs/plans/e17-application-pack-service.md](../docs/plans/e17-application-pack-service.md) | — | Findings #17, #19, #20, #18 ; rollback à confirmer avec l'utilisateur |
+| E18 | Présentation : erreurs en popup + UT routeur/vues | [e18-presentation-erreurs-ut.md](e18-presentation-erreurs-ut.md) | proposé | [docs/plans/e18-presentation-errors-ut.md](../docs/plans/e18-presentation-errors-ut.md) | — | Findings #16, #22, #5 ; couverture mesurée (llvm-cov) |
+| E19 | Racine de composition partagée + parse CLI unique | [e19-composition-root.md](e19-composition-root.md) | proposé | [docs/plans/e19-composition-root.md](../docs/plans/e19-composition-root.md) | — | Findings #6, #21 |
+| E20 | Docs/règles réalignées + matrice de scénarios + CI MSRV + mockall documenté | [e20-docs-regles-ci.md](e20-docs-regles-ci.md) | proposé | [docs/plans/e20-docs-rules-ci.md](../docs/plans/e20-docs-rules-ci.md) | — | Findings #7, #8, #15, #4, #3, #23 (décisions D1/D2/D7) |
+| E21 | Clôture : gate complet + statuts AUDIT.md + registre | [e21-cloture-audit.md](e21-cloture-audit.md) | proposé | [docs/plans/e21-audit-closure.md](../docs/plans/e21-audit-closure.md) | — | Dernier lot du plan de correction |
 
 ## Génération 1 — correspondance avec l'ancienne numérotation (archivée)
 
