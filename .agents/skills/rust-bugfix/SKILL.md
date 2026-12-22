@@ -15,10 +15,10 @@ description: Fix a bug in this project — reproduction, root-cause localization
 ### 2. Locate the faulty layer (thanks to the DDD architecture)
 | Symptom | Likely layer |
 |---|---|
-| Violated invariant, invalid data accepted | `01_domain` |
-| Wrong DTO, incorrect service logic | `02_application` |
-| Badly mapped IO error, wrong manifest conversion | `03_infrastructure` |
-| Rendering, selection, keys, screen state | `04_presentation` |
+| Violated invariant, invalid data accepted | `domain` |
+| Wrong DTO, incorrect service logic | `application` |
+| Badly mapped IO error, wrong manifest conversion | `infrastructure` |
+| Rendering, selection, keys, screen state | `presentation` |
 
 The fix happens **in the faulty layer**, never by compensating in a neighboring layer.
 

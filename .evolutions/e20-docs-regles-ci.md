@@ -6,11 +6,12 @@
 
 ## Problem
 
-Rules and maps describe `src/01_domain/`… while the real tree is `src/domain/`…
-(19 files affected); `rules/domain.md` contradicts itself ("zero external crates" vs
-"thiserror only") and forbids the mutable pub fields the code actually uses;
-`rules/testing.md` promises a scenario matrix that does not exist; CI never checks
-the declared MSRV 1.88; `mockall` sits in `[dependencies]` without explanation.
+Rules and maps described legacy numbered layer paths while the real tree uses
+`src/domain/`… (19 files affected); `rules/domain.md` contradicts itself
+("zero external crates" vs "thiserror only") and forbids the mutable pub fields
+the code actually uses; `rules/testing.md` promises a scenario matrix that does
+not exist; CI never checks the declared MSRV 1.88; `mockall` sits in
+`[dependencies]` without explanation.
 
 ## Objective
 
@@ -24,9 +25,10 @@ the declared MSRV 1.88; `mockall` sits in `[dependencies]` without explanation.
 
 ## Scope
 
-- `rules/*.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`, `docs/plans/{init,e01,e02}*.md`,
-  `.agents/skills/**`, `docs/scenario-matrix.md` (new), `.github/workflows/ci.yml`,
-  `Cargo.toml` (comment only).
+- `rules/*.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`, `AGENT_ARCHITECTURE.md`,
+  `AUDIT.md` (finding wording only), `docs/plans/{init,e01,e02}*.md`, remaining
+  legacy paths in historical fiches, `.agents/skills/**`, `docs/scenario-matrix.md`
+  (new), `.github/workflows/ci.yml`, `Cargo.toml` (comment only).
 
 ## Out of scope
 

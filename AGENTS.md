@@ -11,7 +11,7 @@ Before **any** write action on this repository (file, branch, commit, push, PR, 
 Rust TUI to manage **agentic packs** (skills, agents, commands) for AI CLIs (Vibe CLI, Gemini CLI): list, view, install in a repository. DDD 4 layers, strictly inward flow:
 
 ```
-04_presentation (ui)  →  02_application  →  01_domain  ←  03_infrastructure
+src/presentation (ui)  →  src/application  →  src/domain  ←  src/infrastructure
 ```
 
 Stack: ratatui + crossterm, syntect (highlighting), serde + toml (manifests), thiserror. **Synchronous** application (std::fs, no tokio). Edition 2021, MSRV 1.88. Commands and project status: [CONTEXT.md](CONTEXT.md).
@@ -49,7 +49,7 @@ Business skills invoked by the roles above: `rust-architecture-planning`, `rust-
 ## Non-negotiable conventions
 
 - **Read a file entirely before modifying it**; minimal diff; match the existing style.
-- **Errors**: `thiserror` per layer — `DomainError` → `ApplicationError` (`#[from]`) for the UI; `anyhow` reserved for `main.rs`. No error `String`s in the layers.
+- **Errors**: manual `Display`/`std::error::Error` in the domain, `thiserror` outside it — `DomainError` → `ApplicationError` (`#[from]`) for the UI; `anyhow` reserved for the `src/composition.rs`/`main.rs` edge. No bare error `String`s in the layers.
 - **Tests**: every new logic has its test; bugfix = failing regression test first, then fix. See [rules/testing.md](rules/testing.md).
 - **Gate before delivery**: `cargo fmt` → `cargo clippy -- -D warnings` → `cargo test`. See [rules/quality.md](rules/quality.md).
 - **Never commit, push, PR or merge without the user's explicit agreement** (see Confirmation Gate above).

@@ -25,7 +25,7 @@ Healthy overall: quality gate green, strictly-inward dependency flow respected i
 
 | # | Severity | Location | Finding | Suggestion |
 |---|---|---|---|---|
-| 7 | 🟡 | `rules/README.md`, `rules/domain.md`, `CONTEXT.md` vs `src/` | Doc/code drift: rules and map describe `src/01_domain/`… while the real tree is `src/domain/`… (19 files affected, incl. `.agents/skills/`). `rules/testing.md` also mentions a nonexistent `presenter.rs`. | Realign docs on the real tree. |
+| 7 | 🟡 | `rules/README.md`, `rules/domain.md`, `CONTEXT.md` vs `src/` | Doc/code drift: rules and map described legacy numbered layer directories while the real tree uses `src/domain/`, `src/application/`, `src/infrastructure/` and `src/presentation/` (19 files affected, incl. `.agents/skills/`). `rules/testing.md` also mentioned a nonexistent `presenter.rs`. | Realign docs on the real tree. |
 | 8 | 🟡 | `rules/domain.md` rules 1-2 | Internal contradiction: "zero external crates" vs "thiserror only". The code implements `Display`/`Error` manually. | Decision (plan D2): rewrite rule 2 to describe the manual impl already in place. |
 | 9 | 🟡 | `src/domain/pack/error.rs:96-206` | `error.rs` (206 non-test loc) mixes the error enum with install-plan business logic (`plan_install`, `PlannedCopy`, `normalize_in_target`, `validate_item_destination`). | Split: `error.rs` (enum + Display) and a dedicated install-plan module. |
 | 10 | 🟡 | `src/domain/pack/error.rs:130-206` | `normalize_in_target` (install) and `validate_item_destination` (creation / template rendering) implement the same path rule twice — drift risk. | Decision (plan D6): characterization tests first; merge only if the invariants are identical, else document the distinction. |

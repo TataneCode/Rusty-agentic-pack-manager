@@ -9,7 +9,7 @@ Rust TUI to manage **agentic packs**: sets of skills, agents and commands applic
 ## Architecture — DDD 4 layers, strictly inward flow
 
 ```
-04_presentation (ui)  →  02_application  →  01_domain  ←  03_infrastructure
+src/presentation (ui)  →  src/application  →  src/domain  ←  src/infrastructure
 ```
 
 No outer layer may import an inner layer. The UI never sees the domain: DTOs + service traits only.
@@ -24,10 +24,10 @@ No outer layer may import an inner layer. The UI never sees the domain: DTOs + s
 | Plan a feature | `/plan` + `rules/README.md` | All of src/ before framing |
 | Pack format / manifest | `packs/tdd/pack.toml` + [MANUAL.md](MANUAL.md) | — |
 | Create a new pack | `/pack-create` skill (`.agents/skills/pack-create/`) + [MANUAL.md](MANUAL.md) | — |
-| Code — domain layer | `rules/domain.md` + `src/01_domain/pack/` | The other layers |
-| Code — application layer | `rules/application.md` + `src/02_application/{pack,pack_view,explorer}/traits.rs` | `03_infrastructure` |
-| Code — infrastructure layer | `rules/infrastructure.md` + `src/03_infrastructure/` | `04_presentation` |
-| Code — UI | `rules/presentation.md` + `src/04_presentation/tui/` | `01_domain` directly |
+| Code — domain layer | `rules/domain.md` + `src/domain/pack/` | The other layers |
+| Code — application layer | `rules/application.md` + `src/application/{pack,pack_view,explorer}/traits.rs` | `infrastructure` |
+| Code — infrastructure layer | `rules/infrastructure.md` + `src/infrastructure/` | `presentation` |
+| Code — UI | `rules/presentation.md` + `src/presentation/tui/` | `domain` directly |
 | Write tests | `rules/testing.md` + `rust-testing` skill | — |
 | Delivery / quality | `rules/quality.md` (fmt, clippy, tests) | — |
 | Review a diff / a PR | `/self-review` then `/review` + `rules/` | — |

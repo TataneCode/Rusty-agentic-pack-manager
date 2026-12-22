@@ -1,8 +1,8 @@
-# Rules — Presentation layer (`src/04_presentation/`)
+# Rules — Presentation layer (`src/presentation/`)
 
 ## Scope
 
-Ratatui rendering, key handling, screen state machine, `main.rs` (DI wiring).
+Ratatui rendering, key handling and screen state machine. DI wiring lives in the outer `src/composition.rs`, not in this layer.
 
 ## Rules
 
@@ -16,7 +16,7 @@ Ratatui rendering, key handling, screen state machine, `main.rs` (DI wiring).
 
 ## Forbidden anti-patterns
 
-- Importing `01_domain` directly or `03_infrastructure` (always via the application). This applies to `use` statements in co-located `#[cfg(test)]` modules too — test helpers build DTOs, not domain types. Enforced by `tests/architecture.rs`.
-- Direct I/O (filesystem calls) in a view or presenter (enforced by `tests/architecture.rs`; `library.rs` test fixtures on `TempDir` are the only exception, inside `#[cfg(test)]`).
+- Importing `src/domain` directly or `src/infrastructure` (always via the application). This applies to `use` statements in co-located `#[cfg(test)]` modules too — test helpers build DTOs, not domain types. Enforced by `tests/architecture.rs`.
+- Direct I/O (filesystem or environment access) anywhere in `src/presentation/` (enforced by `tests/architecture.rs`, co-located test modules included).
 - Stateful views — `view.rs` stays pure functions.
 - Key handling outside `keys.rs`/dedicated handlers.

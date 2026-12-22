@@ -14,12 +14,12 @@ description: Add or update a Cargo dependency in this project — MSRV-compatibl
 ### 2. Project constraints
 - MSRV **1.88**: verify the crate (and its version) supports this toolchain. The crate's `rust-version` ≤ 1.88.
 - Edition 2021.
-- The domain (`01_domain`) stays at **zero external crates** (thiserror alone tolerated for errors). Never a new dependency used by the domain.
+- The domain (`src/domain`) stays at **zero external crates** (errors use manual `Display`/`Error`). Never a new dependency used by the domain.
 
 ### 3. Declare with minimal features
 - List features explicitly (e.g. syntect with `default-fancy`, no onig; no blanket `full`).
 - Constrained minor version (`"0.30"`, not `*` nor a needlessly wide `^`).
-- Dev-dependencies separate (`mockall`, `tempfile`).
+- Dev-dependencies separate (`tempfile`); `mockall` stays in `[dependencies]` because `#[automock]` is used on non-test traits (see `Cargo.toml`).
 
 ### 4. Lock and verify
 ```bash

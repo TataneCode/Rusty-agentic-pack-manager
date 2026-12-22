@@ -14,7 +14,7 @@ verified in CI; `mockall`'s presence in `[dependencies]` is documented.
 
 ## Findings covered
 
-- **#7** doc/code drift `src/01_domain/`… vs `src/domain/`… (19 files) + nonexistent `presenter.rs`.
+- **#7** doc/code drift between legacy numbered layer paths and the real `src/domain/`… tree (19 files) + nonexistent `presenter.rs`.
 - **#8** `rules/domain.md` rules 1-2 contradiction (user decision D2: rewrite rule 2).
 - **#15** mutable pub fields forbidden by `rules/domain.md` (user decision D1: amend the rule).
 - **#4** `rules/testing.md` promises a scenario matrix in `docs/` that does not exist.
@@ -23,7 +23,7 @@ verified in CI; `mockall`'s presence in `[dependencies]` is documented.
 
 ## Architecture decisions
 
-- **D1 (#7)** — replace `src/01_domain/`-style references with the real paths
+- **D1 (#7)** — replace legacy numbered layer references with the real paths
   (`src/domain`, `src/application`, `src/infrastructure`, `src/presentation`) in the
   19 identified files: `rules/*.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`,
   `docs/plans/{init,e01-lock-layer-boundaries,e02-cli-profiles}.md`,
@@ -33,7 +33,8 @@ verified in CI; `mockall`'s presence in `[dependencies]` is documented.
   `rules/presentation.md` library.rs I/O exception → **remove** (obsolete after E15);
   `rules/infrastructure.md` adapter list → add the library-discovery adapter from E15.
   Verification: `grep -rln '0[1-4]_\(domain\|application\|infrastructure\|presentation\)'`
-  over the repo returns nothing.
+  over the repo returns nothing. Remaining occurrences in the audit, architecture
+  map and historical fiches are cleaned too, without changing their substance.
 - **D2 (#8, master D2)** — `rules/domain.md` rule 2 rewritten: "Errors: manual impl
   of `Display` + `std::error::Error` (no `thiserror` in the domain — rule 1 keeps
   the domain dependency-free)".
@@ -42,9 +43,9 @@ verified in CI; `mockall`'s presence in `[dependencies]` is documented.
   invariants; state changes go through named methods when an invariant is at stake;
   convention documented with the `Pack`/`PackItem` example.
 - **D4 (#4)** — create `docs/scenario-matrix.md` mapping each IT suite
-  (`architecture`, `cli_headless`, `cli_profiles`, `config_cli`, `pack_admin`,
-  `pack_install`, `split_screen_ui`) to the user scenarios it covers; link it from
-  `rules/testing.md` (which already promises it).
+  (`architecture`, `cli_cross_compat`, `cli_headless`, `cli_profiles`, `config_cli`,
+  `pack_admin`, `pack_install`, `split_screen_ui`) to the user scenarios it covers;
+  link it from `rules/testing.md` (which already promises it).
 - **D5 (#3)** — CI gains an MSRV job: `dtolnay/rust-toolchain@1.88` +
   `cargo check` (matches `rust-version = "1.88"` in `Cargo.toml`).
 - **D6 (#23, master D7)** — `Cargo.toml` comment above `mockall` explaining why it

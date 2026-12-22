@@ -18,28 +18,28 @@ description: Write this project's Rust tests — co-located UT (mockall, tempdir
 
 ## UT — per layer
 
-### Domain (`01_domain`)
+### Domain (`domain`)
 - Test the invariants: valid construction, rejection of invalid inputs (`new() → Err(DomainError::...)`).
 - No mocks: the domain is pure.
 
-### Application (`02_application`)
+### Application (`application`)
 - `#[automock]` on the repository trait if not already there.
 - Explicit expectations: `mock.expect_xxx().with(eq(...)).returning(|_| Ok(...))`.
 - Cases: success, repository error propagated, domain → DTO mapping correct.
 
-### Infrastructure (`03_infrastructure`)
+### Infrastructure (`infrastructure`)
 - Test adapters on `tempfile::TempDir` fixtures — never against system paths.
 - Manifest → entity conversions tested with hand-built fixtures.
 
-### Presentation (`04_presentation`)
+### Presentation (`presentation`)
 - Test the pure render functions (`split_view.rs`, `viewer/view.rs`) via `ratatui::backend::TestBackend`.
 - Test the display-state logic (selection, scroll, popups) through `app.dispatch(&KeyEvent)` without a real terminal.
 
 ## IT — `tests/`
 
-- Build the real `App` as in `main.rs` (real adapters on tempdir packs — no daemon, no network needed).
+- Build the real `App` through the shared composition root (`src/composition.rs`) — real adapters on tempdir packs, no daemon or network needed. CLI suites drive the real binary.
 - Driving: `app.dispatch(&KeyEvent)`; rendering via `TestBackend`, assertions on the flattened buffer.
-- Every new user-facing feature → an added scenario in the relevant `tests/` suite.
+- Every new user-facing feature → an added scenario in the relevant `tests/` suite and an update of [the scenario matrix](../../../docs/scenario-matrix.md).
 
 ## Common conventions
 

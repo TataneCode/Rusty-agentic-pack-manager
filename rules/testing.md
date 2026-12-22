@@ -1,6 +1,6 @@
 # Testing rules — UT & IT (cross-cutting, all layers)
 
-**Single source of truth** for test conventions. The user-facing scenario matrix (what is covered where) lives in `docs/`. The operational skill is `rust-testing` ([.agents/skills/rust-testing/](../.agents/skills/rust-testing/)).
+**Single source of truth** for test conventions. The user-facing scenario matrix (what is covered where) lives in [docs/scenario-matrix.md](../docs/scenario-matrix.md). The operational skill is `rust-testing` ([.agents/skills/rust-testing/](../.agents/skills/rust-testing/)).
 
 ## Decision threshold: UT or IT?
 
@@ -19,14 +19,14 @@ Rule: **1 behavior = 1 test**, named after the behavior (`rejects_absolute_desti
 - **Domain**: no mocks (pure layer) — test invariants, `new()` rejections.
 - **Application**: `#[automock]` on repository traits; explicit expectations (`mock.expect_xxx().with(eq(...)).returning(...)`); co-located tests in service files.
 - **Infrastructure**: test adapters on `tempfile::TempDir` fixtures. **Never** against system paths.
-- **Presentation**: test the pure functions of `view.rs` (references → widgets) and `presenter.rs` logic (selection, scroll) without heavy mocks.
+- **Presentation**: test the pure render functions (`split_view.rs`, `viewer/view.rs`) and the display-state/action logic (`app.rs`, `router.rs`) without heavy mocks.
 - If a bug is fixed: write the failing test first (reproduction), then fix.
 
 ## IT — conventions
 
-- Build the real `App` as in `main.rs` — real adapters on tempdir packs; rendering and action handling need no daemon or network.
+- Build the real `App` through the shared composition root (`src/composition.rs`) — real adapters on tempdir packs; rendering and action handling need no daemon or network. CLI suites drive the real binary.
 - Driving: `app.dispatch(&KeyEvent)` (rendering via `ratatui::backend::TestBackend`, assertions on the flattened buffer).
-- **Every new user-facing feature** adds a scenario to the integration suites.
+- **Every new user-facing feature** adds a scenario to the integration suites and updates the [scenario matrix](../docs/scenario-matrix.md).
 
 ## Verification
 
