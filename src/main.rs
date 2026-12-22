@@ -96,12 +96,9 @@ fn build_pack_service(library: &PackLibrary, default_cli: Option<String>) -> Res
         Box::new(pack_repository),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
-    )
-    .with_profiles(CliProfileService::new(
-        Box::new(profiles),
-        Box::new(content),
+        CliProfileService::new(Box::new(profiles), Box::new(content)),
+        default_cli,
     ))
-    .with_default_cli(default_cli))
 }
 
 fn main() -> Result<()> {

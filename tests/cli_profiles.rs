@@ -65,11 +65,9 @@ fn wired(packs_root: &Path, profile_roots: Vec<PathBuf>) -> (FsCliProfileReposit
         Box::new(repository),
         Box::new(FsInstallDestination::new(vec![packs_root.to_path_buf()])),
         Box::new(FsInstallIndexRepository),
-    )
-    .with_profiles(CliProfileService::new(
-        Box::new(profiles.clone()),
-        Box::new(content),
-    ));
+        CliProfileService::new(Box::new(profiles.clone()), Box::new(content)),
+        None,
+    );
     (profiles, service)
 }
 

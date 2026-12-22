@@ -6,15 +6,49 @@ use rusty_agentic_pack_manager::domain::cli_profile::value_objects::CliId;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use rusty_agentic_pack_manager::application::cli_profile::service::CliProfileService;
 use rusty_agentic_pack_manager::application::explorer::service::ExplorerService;
 use rusty_agentic_pack_manager::application::pack::service::PackService;
 use rusty_agentic_pack_manager::application::pack::traits::PackRepository;
 
+use rusty_agentic_pack_manager::infrastructure::cli_profile::loader::FsCliProfileRepository;
 use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
     FsExplorer, FsInstallDestination,
 };
+use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
 use tempfile::TempDir;
+
+/// A real CliProfileService over tempdir profile fixtures, wired like
+/// main.rs (E17: profiles are a required constructor dependency). Both
+/// shipped CLIs get a profile so `resolve_pack` can look them up; test
+/// packs carry explicit destinations, so templates are never rendered.
+fn profile_service(packs_dir: &Path, profile_root: &Path) -> CliProfileService {
+    for id in ["vibe", "gemini"] {
+        fs::create_dir_all(profile_root).unwrap();
+        fs::write(
+            profile_root.join(format!("{id}.toml")),
+            format!(
+                r#"
+[cli]
+name = "{id}"
+[defaults]
+skill = ".agents/skills/{{name}}/SKILL.md"
+skill_dir = ".agents/skills/{{name}}/"
+agent = ".vibe/agents/{{name}}.toml"
+command = ".vibe/commands/{{name}}.toml"
+"#
+            ),
+        )
+        .unwrap();
+    }
+    CliProfileService::new(
+        Box::new(FsCliProfileRepository::new(
+            vec![profile_root.to_path_buf()],
+        )),
+        Box::new(FsPackContentRepository::new(vec![packs_dir.to_path_buf()]).unwrap()),
+    )
+}
 
 fn test_registry() -> rusty_agentic_pack_manager::domain::cli_profile::profile::CliProfileRegistry {
     use rusty_agentic_pack_manager::domain::cli_profile::profile::{
@@ -102,6 +136,8 @@ fn real_pack_installs_into_target_repo() {
         Box::new(repo),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
+        profile_service(&packs_dir, &tmp.path().join("clis")),
+        None,
     );
 
     let target = tmp.path().join("repo");
@@ -140,6 +176,8 @@ fn install_records_the_index_and_uninstall_removes_everything() {
         Box::new(repo),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
+        profile_service(&packs_dir, &tmp.path().join("clis")),
+        None,
     );
 
     let target = tmp.path().join("repo");
@@ -204,6 +242,8 @@ fn failed_install_writes_no_index() {
         Box::new(repo),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
+        profile_service(&packs_dir, &tmp.path().join("clis")),
+        None,
     );
 
     let target = tmp.path().join("repo");
@@ -260,11 +300,13 @@ fn all_shipped_packs_load_and_install() {
 
     let target = tmp.path().join("repo");
     fs::create_dir_all(&target).unwrap();
-    let destination = FsInstallDestination::new(vec![packs_dir]);
+    let destination = FsInstallDestination::new(vec![packs_dir.clone()]);
     let service = PackService::new(
         Box::new(repo),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
+        profile_service(&packs_dir, &tmp.path().join("clis")),
+        None,
     );
 
     for cli in ["vibe", "gemini"] {
@@ -305,7 +347,7 @@ fn all_shipped_packs_load_and_install() {
         .join(".gemini/commands/vibe-wise/reset.toml")
         .is_file());
     // The vibe-wise-commands pack does not target Vibe.
-    let commands_pack = service.find("vibe-wise-commands").unwrap();
-    assert!(commands_pack.supports(&CliId::new("gemini").unwrap()));
-    assert!(!commands_pack.supports(&CliId::new("vibe").unwrap()));
+    let commands_pack = service.find_summary("vibe-wise-commands").unwrap();
+    assert!(commands_pack.clis.iter().any(|cli| cli == "gemini"));
+    assert!(!commands_pack.clis.iter().any(|cli| cli == "vibe"));
 }

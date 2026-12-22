@@ -5,9 +5,11 @@ use std::fs;
 
 use ratatui::{backend::TestBackend, Terminal as RTerminal};
 
+use rusty_agentic_pack_manager::application::cli_profile::service::CliProfileService;
 use rusty_agentic_pack_manager::application::explorer::service::ExplorerService;
 use rusty_agentic_pack_manager::application::pack::service::PackService;
 use rusty_agentic_pack_manager::application::pack_view::service::PackViewService;
+use rusty_agentic_pack_manager::infrastructure::cli_profile::loader::FsCliProfileRepository;
 use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
     FsExplorer, FsInstallDestination,
 };
@@ -84,16 +86,59 @@ fn build_app(tmp: &TempDir) -> App {
     make_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start/subdir")).unwrap();
     fs::write(tmp.path().join("start/file.txt"), "x").unwrap();
-    wire_app(&packs_dir, &tmp.path().join("start"))
+    wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    )
 }
 
-fn wire_app(packs_dir: &std::path::Path, start: &std::path::Path) -> App {
+/// A real CliProfileService over tempdir profile fixtures (E17: profiles
+/// are a required constructor dependency). Test packs carry explicit
+/// destinations, so templates are never rendered.
+fn profile_service(
+    packs_dir: &std::path::Path,
+    profile_root: &std::path::Path,
+) -> CliProfileService {
+    for id in ["vibe", "gemini"] {
+        fs::create_dir_all(profile_root).unwrap();
+        fs::write(
+            profile_root.join(format!("{id}.toml")),
+            format!(
+                r#"
+[cli]
+name = "{id}"
+[defaults]
+skill = ".agents/skills/{{name}}/SKILL.md"
+skill_dir = ".agents/skills/{{name}}/"
+agent = ".vibe/agents/{{name}}.toml"
+command = ".vibe/commands/{{name}}.toml"
+"#
+            ),
+        )
+        .unwrap();
+    }
+    CliProfileService::new(
+        Box::new(FsCliProfileRepository::new(
+            vec![profile_root.to_path_buf()],
+        )),
+        Box::new(FsPackContentRepository::new(vec![packs_dir.to_path_buf()]).unwrap()),
+    )
+}
+
+fn wire_app(
+    packs_dir: &std::path::Path,
+    start: &std::path::Path,
+    profile_root: &std::path::Path,
+) -> App {
     let repo = pack_repo(vec![packs_dir.to_path_buf()]);
     let destination = FsInstallDestination::new(vec![packs_dir.to_path_buf()]);
     let pack_service = PackService::new(
         Box::new(repo),
         Box::new(destination),
         Box::new(FsInstallIndexRepository),
+        profile_service(packs_dir, profile_root),
+        None,
     );
     let explorer = ExplorerService::new(Box::new(FsExplorer));
     let view_service = PackViewService::new(Box::new(
@@ -171,7 +216,11 @@ fn packs_panel_lists_one_row_per_target_cli_and_installs_for_the_row_cli() {
     make_pack(&packs_dir);
     make_multi_cli_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     let snapshot = render_snapshot(&mut app);
     assert!(
@@ -264,7 +313,11 @@ fn c_collapses_and_expands_the_cli_group_and_the_header_keeps_the_count() {
     make_pack(&packs_dir); // review, vibe only
     make_multi_cli_pack(&packs_dir); // multi-cli, vibe + gemini
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     // rows sort by CLI then name: the cursor starts on the first pack row
     // (multi-cli under gemini), right after the gemini header
@@ -410,7 +463,11 @@ fn refresh_snaps_the_selection_off_a_cli_header() {
     make_pack(&packs_dir);
     make_multi_cli_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     // cursor on the gemini header (line 0), then a refresh (install/uninstall)
     app.pack_list.state.select(Some(0));
