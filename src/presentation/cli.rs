@@ -76,18 +76,19 @@ pub struct AddOptions {
     pub force: bool,
 }
 
-/// Run the CLI: parse `args`, execute, and return the process exit code.
+/// Run the CLI: execute the parsed command and return the process exit code.
 /// `pack` and `admin` services and the library wiring are built at the DI
-/// point (`main.rs`). `admin` is only required by `add`/`remove`: the DI
-/// point builds it lazily for those commands alone, so read-only commands
-/// never touch the user library.
+/// point (`composition.rs`). `admin` is only required by `add`/`remove`: the
+/// DI point builds it lazily for those commands alone, so read-only commands
+/// never touch the user library. `run` receives the command already parsed by
+/// the composition root (E19 #21): args are parsed exactly once.
 pub fn run(
-    args: &[String],
+    command: Option<CliCommand>,
     pack: &PackService,
     admin: Option<&PackAdminService>,
     cwd: &Path,
 ) -> Result<i32, ApplicationError> {
-    match parse(args)? {
+    match command {
         None => Ok(0),
         Some(CliCommand::Help) => {
             print!("{USAGE}");
@@ -156,7 +157,7 @@ pub fn run(
 
 /// `--dest` defaults to the process working directory (same convention as
 /// the TUI, which starts in the cwd), resolved by the caller — the DI point
-/// in `main.rs` — so this module stays free of environment access.
+/// in `composition.rs` — so this module stays free of environment access.
 fn resolve_dest(dest: &Option<PathBuf>, cwd: &Path) -> String {
     match dest {
         Some(dir) => dir.to_string_lossy().into_owned(),

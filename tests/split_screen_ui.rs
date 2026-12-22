@@ -5,54 +5,11 @@ use std::fs;
 
 use ratatui::{backend::TestBackend, Terminal as RTerminal};
 
-use rusty_agentic_pack_manager::application::cli_profile::service::CliProfileService;
-use rusty_agentic_pack_manager::application::explorer::service::ExplorerService;
-use rusty_agentic_pack_manager::application::pack::service::PackService;
-use rusty_agentic_pack_manager::application::pack_view::service::PackViewService;
-use rusty_agentic_pack_manager::infrastructure::cli_profile::loader::FsCliProfileRepository;
-use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
-    FsExplorer, FsInstallDestination,
-};
-use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
-use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
+use rusty_agentic_pack_manager::composition;
+use rusty_agentic_pack_manager::infrastructure::filesystem::library::PackLibrary;
 use rusty_agentic_pack_manager::presentation::tui::app::{App, Focus, PackLine, Popup};
 use rusty_agentic_pack_manager::presentation::tui::split_view;
 use tempfile::TempDir;
-
-fn test_registry() -> rusty_agentic_pack_manager::domain::cli_profile::profile::CliProfileRegistry {
-    use rusty_agentic_pack_manager::domain::cli_profile::profile::{
-        CliProfile, CliProfileRegistry, DestinationTemplates,
-    };
-    use rusty_agentic_pack_manager::domain::cli_profile::value_objects::CliId;
-    let profile = |id: &str| {
-        CliProfile::new(
-            CliId::new(id).unwrap(),
-            id.to_string(),
-            DestinationTemplates {
-                skill: ".agents/skills/{name}/SKILL.md".to_string(),
-                skill_dir: Some(".agents/skills/{name}/".to_string()),
-                agent: ".vibe/agents/{name}.toml".to_string(),
-                agent_dir: None,
-                rule: None,
-                rule_dir: None,
-                command: ".vibe/commands/{name}.toml".to_string(),
-                command_dir: None,
-            },
-        )
-        .unwrap()
-    };
-    CliProfileRegistry::new(vec![profile("vibe"), profile("gemini")])
-}
-
-fn pack_repo(
-    roots: Vec<std::path::PathBuf>,
-) -> rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository {
-    rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository::with_profiles(
-        roots,
-        test_registry(),
-    )
-    .unwrap()
-}
 
 fn make_pack(packs_dir: &std::path::Path) {
     let pack_dir = packs_dir.join("review");
@@ -93,13 +50,10 @@ fn build_app(tmp: &TempDir) -> App {
     )
 }
 
-/// A real CliProfileService over tempdir profile fixtures (E17: profiles
-/// are a required constructor dependency). Test packs carry explicit
-/// destinations, so templates are never rendered.
-fn profile_service(
-    packs_dir: &std::path::Path,
-    profile_root: &std::path::Path,
-) -> CliProfileService {
+/// Profile fixtures on a tempdir (E17: profiles are a required constructor
+/// dependency). Test packs carry explicit destinations, so templates are
+/// never rendered.
+fn write_profiles(profile_root: &std::path::Path) {
     for id in ["vibe", "gemini"] {
         fs::create_dir_all(profile_root).unwrap();
         fs::write(
@@ -118,33 +72,22 @@ command = ".vibe/commands/{{name}}.toml"
         )
         .unwrap();
     }
-    CliProfileService::new(
-        Box::new(FsCliProfileRepository::new(
-            vec![profile_root.to_path_buf()],
-        )),
-        Box::new(FsPackContentRepository::new(vec![packs_dir.to_path_buf()]).unwrap()),
-    )
 }
 
+/// Wired through the shared composition root (E19 #6), exactly like
+/// main.rs: same adapters, same profile resolver.
 fn wire_app(
     packs_dir: &std::path::Path,
     start: &std::path::Path,
     profile_root: &std::path::Path,
 ) -> App {
-    let repo = pack_repo(vec![packs_dir.to_path_buf()]);
-    let destination = FsInstallDestination::new(vec![packs_dir.to_path_buf()]);
-    let pack_service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
-        profile_service(packs_dir, profile_root),
-        None,
+    write_profiles(profile_root);
+    let library = PackLibrary::new(
+        vec![packs_dir.to_path_buf()],
+        packs_dir.to_path_buf(),
+        vec![profile_root.to_path_buf()],
     );
-    let explorer = ExplorerService::new(Box::new(FsExplorer));
-    let view_service = PackViewService::new(Box::new(
-        FsPackContentRepository::new(vec![packs_dir.to_path_buf()]).unwrap(),
-    ));
-    App::new(pack_service, explorer, view_service, start.to_path_buf())
+    composition::build_app(start.to_path_buf(), &library, None).expect("app wires")
 }
 
 /// A pack declaring both vibe and gemini, next to the single-CLI `review`.

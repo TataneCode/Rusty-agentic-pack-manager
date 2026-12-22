@@ -1,3 +1,5 @@
+pub mod composition;
+
 pub mod domain {
     pub mod cli_profile;
     pub mod config {
