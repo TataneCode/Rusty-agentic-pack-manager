@@ -1,6 +1,6 @@
 # E18 — Presentation: error popups + router/view unit tests
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — implemented in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) with the `cargo-llvm-cov` tool gap documented; awaiting merge before `livré`.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #16, #22, #5 + PR #22 review (coverage metric reserve)
 - **Plan**: [docs/plans/e18-presentation-errors-ut.md](../docs/plans/e18-presentation-errors-ut.md)
 

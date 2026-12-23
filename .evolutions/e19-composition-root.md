@@ -1,6 +1,6 @@
 # E19 — Shared composition root + single CLI parse
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — implemented in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24), awaiting merge before `livré`.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #6, #21
 - **Plan**: [docs/plans/e19-composition-root.md](../docs/plans/e19-composition-root.md)
 

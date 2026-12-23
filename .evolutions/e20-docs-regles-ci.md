@@ -1,6 +1,6 @@
 # E20 — Docs/rules realignment + scenario matrix + MSRV CI + mockall doc
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — implemented in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24), awaiting merge before `livré`.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #7, #8, #15, #4, #3, #23 + user decisions D1/D2/D7
 - **Plan**: [docs/plans/e20-docs-rules-ci.md](../docs/plans/e20-docs-rules-ci.md)
 
