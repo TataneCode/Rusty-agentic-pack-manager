@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use crate::domain::cli_profile::value_objects::CliId;
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 
 /// Non-empty, filesystem-safe pack name: lowercase alphanumeric plus `-`/`_`,
 /// must start with a letter.

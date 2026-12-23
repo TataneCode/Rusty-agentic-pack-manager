@@ -22,7 +22,7 @@ Every delivery must pass `fmt` + `clippy -D warnings` + `test` without errors.
 > Shared source of truth: `rules/quality.md` and the per-layer rules (`rules/*.md`) at the repository root. This section is the operational summary.
 
 - Edition 2021, MSRV **1.88** (declared in `Cargo.toml` via `rust-version`). No nightly features, no crates requiring a newer toolchain.
-- Error handling: **always `thiserror`** for layer errors (never `String` nor `anyhow` in expected layer errors). `anyhow` reserved for the `main.rs` edge.
+- Error handling: manual `Display`/`std::error::Error` in the domain, `thiserror` for outer layer errors (never a bare `String` nor `anyhow` in expected layer errors). `anyhow` reserved for the `src/composition.rs`/`main.rs` edge.
 - Error chain: `DomainError` → `ApplicationError` (`#[from]`) for the UI; `ApplicationError::Io` carries the failing path.
 - **Synchronous application** — no tokio; all I/O via `std::fs` behind repository traits.
 - Memory safety: avoid superfluous `clone()`, prefer references.

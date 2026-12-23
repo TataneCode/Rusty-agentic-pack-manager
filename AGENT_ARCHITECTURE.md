@@ -7,10 +7,10 @@ CONTEXT.md            project map: general context, navigation (what to read, wh
 AGENTS.md             startup router: confirmation gate + routing table + sources of truth
 rules/                per-DDD-layer rules, shared between agents and skills (single source)
   README.md                   rules index + dependency flow
-  domain.md                   src/01_domain/
-  application.md              src/02_application/
-  infrastructure.md           src/03_infrastructure/
-  presentation.md             src/04_presentation/
+  domain.md                   src/domain/
+  application.md              src/application/
+  infrastructure.md           src/infrastructure/
+  presentation.md             src/presentation/
   quality.md                  cross-cutting: fmt, clippy, tests, MSRV, style
   testing.md                  cross-cutting: UT & IT conventions, decision threshold
 .agents/skills/       reusable procedures (Agent Skills standard, discovered by Vibe Code and Vibe CLI)

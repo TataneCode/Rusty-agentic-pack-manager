@@ -1,7 +1,7 @@
 use std::path::{Component, Path, PathBuf};
 
 use crate::domain::cli_profile::value_objects::CliId;
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 use crate::domain::pack::value_objects::{PackName, PackVersion};
 
 /// Name of the installation index file written at the root of a target

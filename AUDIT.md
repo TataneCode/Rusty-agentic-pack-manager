@@ -25,7 +25,7 @@ Healthy overall: quality gate green, strictly-inward dependency flow respected i
 
 | # | Severity | Location | Finding | Suggestion |
 |---|---|---|---|---|
-| 7 | 🟡 | `rules/README.md`, `rules/domain.md`, `CONTEXT.md` vs `src/` | Doc/code drift: rules and map describe `src/01_domain/`… while the real tree is `src/domain/`… (19 files affected, incl. `.agents/skills/`). `rules/testing.md` also mentions a nonexistent `presenter.rs`. | Realign docs on the real tree. |
+| 7 | 🟡 | `rules/README.md`, `rules/domain.md`, `CONTEXT.md` vs `src/` | Doc/code drift: rules and map described legacy numbered layer directories while the real tree uses `src/domain/`, `src/application/`, `src/infrastructure/` and `src/presentation/` (19 files affected, incl. `.agents/skills/`). `rules/testing.md` also mentioned a nonexistent `presenter.rs`. | Realign docs on the real tree. |
 | 8 | 🟡 | `rules/domain.md` rules 1-2 | Internal contradiction: "zero external crates" vs "thiserror only". The code implements `Display`/`Error` manually. | Decision (plan D2): rewrite rule 2 to describe the manual impl already in place. |
 | 9 | 🟡 | `src/domain/pack/error.rs:96-206` | `error.rs` (206 non-test loc) mixes the error enum with install-plan business logic (`plan_install`, `PlannedCopy`, `normalize_in_target`, `validate_item_destination`). | Split: `error.rs` (enum + Display) and a dedicated install-plan module. |
 | 10 | 🟡 | `src/domain/pack/error.rs:130-206` | `normalize_in_target` (install) and `validate_item_destination` (creation / template rendering) implement the same path rule twice — drift risk. | Decision (plan D6): characterization tests first; merge only if the invariants are identical, else document the distinction. |
@@ -47,6 +47,39 @@ Healthy overall: quality gate green, strictly-inward dependency flow respected i
 | 21 | 🟢 | `src/main.rs:131` vs `:142` | Args parsed twice: `cli::parse` for `needs_admin`, then `cli::run` re-parses (`cli.rs:89`). | Parse once, pass the parsed command (plan D9). |
 | 22 | 🟢 | `src/presentation/tui/router.rs:202` | `self.confirm.take().unwrap()`: logically safe (guarded by `let-else`) but an `unwrap` on the UI path. | Replace with `let Some(...) else { return };`. |
 | 23 | 🟢 | `Cargo.toml` | `mockall` in `[dependencies]` (required by `#[automock]` on non-test traits): compiled into the release binary. | Decision (plan D7, per PR review): keep and document why in `Cargo.toml`; no `cfg_attr(test)` switch. |
+
+## Resolution status (E21)
+
+Status at this documentation update: **22 resolved, 1 partially resolved (#18)**.
+[PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) is still **open**: “resolved” below means implemented and
+verified on its branch, not merged delivery. Registry entries therefore remain
+`en cours`; the footer records the post-merge actions.
+
+| # | Resolution and evidence |
+|---|---|
+| 1 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E15: qualified-path detection added and proven RED before the fix. |
+| 2 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E15: filesystem/environment I/O entry points are detected, including in test modules. |
+| 3 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: MSRV 1.88 job added; local and CI `cargo check` are green. |
+| 4 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: `docs/scenario-matrix.md` created and linked; it covers all 8 IT suites. |
+| 5 | Resolved with documented tool gap in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E18: router/split_view UTs added; `cargo-llvm-cov` was unavailable, so no coverage metric is claimed (allowed by plan D12). |
+| 6 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E19: the shared composition root is used by the binary and the ITs. |
+| 7 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: real layer paths restored; repo-wide legacy-path grep is empty; presenter/library rule texts aligned. |
+| 8 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: the domain rule now matches the manual `Display`/`Error` implementations; the `thiserror` contradiction is gone. |
+| 9 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E16: the error enum was split from install planning into `domain/error.rs` and `domain/pack/plan.rs`. |
+| 10 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E16: characterization proved the invariants differ; both functions were retained and the distinction documented, as approved. |
+| 11 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E15: root resolvers factored during the PackLibrary move. |
+| 12 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E16: `DomainError` moved to the domain root and all importers were updated. |
+| 13 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E16: domain `plan_install` renamed `plan_copies`; the application dry-run name is unchanged. |
+| 14 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E15: PackLibrary discovery moved to infrastructure and presentation I/O was removed. |
+| 15 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: mutable `pub` entity fields are allowed by the amended rule, with validating constructors and named methods for invariant-sensitive changes. |
+| 16 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E18: startup/refresh errors surface as `Popup::Error`; previous lists are kept on refresh failure; IT added. |
+| 17 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E17: `find_summary` returns `PackSummaryDto`; the entity-returning `find` was removed. |
+| 18 | **Partially resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E17.** Rollback and UTs are implemented and green. **Deferred:** the induced-failure IT proving zero partial files, required by the E17 acceptance criteria, is still missing; E17 cannot be marked `livré` until that follow-up lands. |
+| 19 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E17: `profiles`/`default_cli` are required constructor inputs; `with_*` builders were removed. |
+| 20 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E17: the hardcoded `"vibe"` fallback was replaced by typed `DomainError::EmptyCliList`. |
+| 21 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E19: CLI args are parsed once and the parsed command is passed to `cli::run`. |
+| 22 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E18: `confirm.take().unwrap()` was replaced by let-else; router UTs were added. |
+| 23 | Resolved in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) — E20: `mockall` remains a regular dependency and is documented; no `cfg_attr(test)` switch. |
 
 ## Good practices observed
 
@@ -76,4 +109,4 @@ The repo owner verified a representative sample of findings against the code: al
 
 ---
 
-*Read-only audit on `873c0a2`. Lot 0 of the correction plan applied: translated to English, deduplicated, plan decisions D1/D2/D6/D7/D8/D10/D12 recorded. Lots 1–7 pending.*
+*Read-only audit on `873c0a2`. Lots 1–7 are implemented on [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) (open at E21): 22 findings resolved and #18 partially resolved. The #5 coverage-tool gap is documented as allowed by plan D12. After the PR merges, a registry-finalization pass is required: E15, E16, E18, E19, E20 and E21 can then be marked `livré`; E17 additionally requires the deferred induced-failure rollback IT before it can be marked `livré`.*

@@ -9,8 +9,8 @@ use crate::application::pack_admin::dto::{
 use crate::application::pack_admin::traits::{BaseDirScanner, PackWriter};
 use crate::domain::cli_profile::profile::CliProfileRegistry;
 use crate::domain::cli_profile::value_objects::CliId;
+use crate::domain::error::DomainError;
 use crate::domain::pack::entity::{Pack, PackItem};
-use crate::domain::pack::error::DomainError;
 use crate::domain::pack::value_objects::{PackName, PackVersion, TargetCliMap};
 
 /// Application service for the pack library administration (E13):

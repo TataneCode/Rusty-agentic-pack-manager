@@ -36,7 +36,7 @@ Each install is recorded in a `packs_index.toml` file at the root of the target 
 Rust (edition 2021, MSRV 1.88), `ratatui` + `crossterm` TUI. DDD 4 layers, strictly inward flow:
 
 ```
-04_presentation (ui)  →  02_application  →  01_domain  ←  03_infrastructure
+src/presentation (ui)  →  src/application  →  src/domain  ←  src/infrastructure
 ```
 
 Architecture rules, design and action patterns are taken from [rusty-console](https://github.com/TataneCode/rusty-console).

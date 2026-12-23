@@ -10,11 +10,46 @@ use rusty_agentic_pack_manager::application::explorer::service::ExplorerService;
 use rusty_agentic_pack_manager::application::pack::service::PackService;
 use rusty_agentic_pack_manager::application::pack::traits::PackRepository;
 
-use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
-    FsExplorer, FsInstallDestination,
-};
-use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
+use rusty_agentic_pack_manager::composition;
+use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::FsExplorer;
+use rusty_agentic_pack_manager::infrastructure::filesystem::library::PackLibrary;
 use tempfile::TempDir;
+
+/// Profile fixtures on a tempdir, wired like main.rs (E17: profiles are a
+/// required constructor dependency). Test packs carry explicit
+/// destinations, so templates are never rendered.
+fn write_profiles(profile_root: &Path) {
+    for id in ["vibe", "gemini"] {
+        fs::create_dir_all(profile_root).unwrap();
+        fs::write(
+            profile_root.join(format!("{id}.toml")),
+            format!(
+                r#"
+[cli]
+name = "{id}"
+[defaults]
+skill = ".agents/skills/{{name}}/SKILL.md"
+skill_dir = ".agents/skills/{{name}}/"
+agent = ".vibe/agents/{{name}}.toml"
+command = ".vibe/commands/{{name}}.toml"
+"#
+            ),
+        )
+        .unwrap();
+    }
+}
+
+/// PackService wired through the shared composition root (E19 #6), exactly
+/// like main.rs: same adapters, same profile resolver.
+fn wired_service(packs_dir: &Path, profile_root: &Path) -> PackService {
+    write_profiles(profile_root);
+    let library = PackLibrary::new(
+        vec![packs_dir.to_path_buf()],
+        packs_dir.to_path_buf(),
+        vec![profile_root.to_path_buf()],
+    );
+    composition::build_pack_service(&library, None).expect("pack service wires")
+}
 
 fn test_registry() -> rusty_agentic_pack_manager::domain::cli_profile::profile::CliProfileRegistry {
     use rusty_agentic_pack_manager::domain::cli_profile::profile::{
@@ -96,13 +131,7 @@ fn real_pack_installs_into_target_repo() {
     fs::create_dir_all(&packs_dir).unwrap();
     make_pack(&packs_dir);
 
-    let repo = pack_repo(vec![packs_dir.clone()]);
-    let destination = FsInstallDestination::new(vec![packs_dir.clone()]);
-    let service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
-    );
+    let service = wired_service(&packs_dir, &tmp.path().join("clis"));
 
     let target = tmp.path().join("repo");
     fs::create_dir_all(&target).unwrap();
@@ -134,13 +163,7 @@ fn install_records_the_index_and_uninstall_removes_everything() {
     fs::create_dir_all(&packs_dir).unwrap();
     make_pack(&packs_dir);
 
-    let repo = pack_repo(vec![packs_dir.clone()]);
-    let destination = FsInstallDestination::new(vec![packs_dir.clone()]);
-    let service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
-    );
+    let service = wired_service(&packs_dir, &tmp.path().join("clis"));
 
     let target = tmp.path().join("repo");
     fs::create_dir_all(&target).unwrap();
@@ -198,13 +221,7 @@ fn failed_install_writes_no_index() {
     fs::create_dir_all(&packs_dir).unwrap();
     make_pack(&packs_dir);
 
-    let repo = pack_repo(vec![packs_dir.clone()]);
-    let destination = FsInstallDestination::new(vec![packs_dir.clone()]);
-    let service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
-    );
+    let service = wired_service(&packs_dir, &tmp.path().join("clis"));
 
     let target = tmp.path().join("repo");
     fs::create_dir_all(&target).unwrap();
@@ -260,12 +277,7 @@ fn all_shipped_packs_load_and_install() {
 
     let target = tmp.path().join("repo");
     fs::create_dir_all(&target).unwrap();
-    let destination = FsInstallDestination::new(vec![packs_dir]);
-    let service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
-    );
+    let service = wired_service(&packs_dir, &tmp.path().join("clis"));
 
     for cli in ["vibe", "gemini"] {
         let target = tmp.path().join(cli);
@@ -305,7 +317,7 @@ fn all_shipped_packs_load_and_install() {
         .join(".gemini/commands/vibe-wise/reset.toml")
         .is_file());
     // The vibe-wise-commands pack does not target Vibe.
-    let commands_pack = service.find("vibe-wise-commands").unwrap();
-    assert!(commands_pack.supports(&CliId::new("gemini").unwrap()));
-    assert!(!commands_pack.supports(&CliId::new("vibe").unwrap()));
+    let commands_pack = service.find_summary("vibe-wise-commands").unwrap();
+    assert!(commands_pack.clis.iter().any(|cli| cli == "gemini"));
+    assert!(!commands_pack.clis.iter().any(|cli| cli == "vibe"));
 }

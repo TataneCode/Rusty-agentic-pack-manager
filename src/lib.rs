@@ -1,12 +1,15 @@
+pub mod composition;
+
 pub mod domain {
     pub mod cli_profile;
     pub mod config {
         pub mod value_objects;
     }
+    pub mod error;
     pub mod pack {
         pub mod entity;
-        pub mod error;
         pub mod installed;
+        pub mod plan;
         pub mod value_objects;
     }
 }
@@ -65,7 +68,6 @@ pub mod infrastructure {
 
 pub mod presentation {
     pub mod cli;
-    pub mod library;
     pub mod tui {
         pub mod app;
         pub mod common;

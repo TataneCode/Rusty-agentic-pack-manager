@@ -7,7 +7,7 @@ description: Refactor this project's code (splitting large files, moving types, 
 
 ## Project context
 
-DDD 4-layer architecture (`01_domain` → `02_application` → `03_infrastructure` → `04_presentation`), MSRV 1.88, strict CI (`clippy -D warnings`). Repository history: notable cleanups already done = removal of the empty per-panel triad stubs (state/views/actions live in app.rs / split_view+viewer / router.rs — see `rules/presentation.md`), dead-code deletions, dedicated error variants.
+DDD 4-layer architecture (`domain` → `application` → `infrastructure` → `presentation`), MSRV 1.88, strict CI (`clippy -D warnings`). Repository history: notable cleanups already done = removal of the empty per-panel triad stubs (state/views/actions live in app.rs / split_view+viewer / router.rs — see `rules/presentation.md`), dead-code deletions, dedicated error variants.
 
 ## Systematic procedure — 6 steps
 

@@ -1,6 +1,6 @@
 # E15 — Harden the architecture test + move PackLibrary discovery out of presentation
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — implemented in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24), awaiting merge before `livré`.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #1, #2, #14, #11 + PR #22 review
 - **Plan**: [docs/plans/e15-harden-architecture-test.md](../docs/plans/e15-harden-architecture-test.md)
 

@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 
 /// Identifier of a target CLI (e.g. "vibe", "claude"). Unlike the v1 closed
 /// enum, any well-formed id is accepted: whether a CLI is usable is decided

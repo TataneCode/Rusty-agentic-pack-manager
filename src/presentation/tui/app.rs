@@ -105,10 +105,17 @@ impl App {
         view_service: PackViewService,
         start_dir: PathBuf,
     ) -> App {
-        let all_packs = pack_service.list().unwrap_or_default();
+        let mut errors: Vec<String> = Vec::new();
+        let all_packs = pack_service.list().unwrap_or_else(|err| {
+            errors.push(format!("pack list: {err}"));
+            Vec::new()
+        });
         let installed = pack_service
             .installed_in(start_dir.to_string_lossy().as_ref())
-            .unwrap_or_default();
+            .unwrap_or_else(|err| {
+                errors.push(format!("install index: {err}"));
+                Vec::new()
+            });
         let packs = filter_available(&all_packs, &installed);
         let installed = SelectList::new(installed);
         let entries: Vec<(String, bool)> = explorer
@@ -119,7 +126,10 @@ impl App {
                     .map(|e| (e.name.clone(), e.is_dir))
                     .collect()
             })
-            .unwrap_or_default();
+            .unwrap_or_else(|err| {
+                errors.push(format!("explorer: {err}"));
+                Vec::new()
+            });
         let dir_entries = SelectList::new(entries);
         let mut app = App {
             packs,
@@ -140,21 +150,30 @@ impl App {
             highlighter: crate::presentation::tui::viewer::highlight::Highlighter::new(),
             quit: false,
         };
+        // E18 #16: surface startup errors as a popup instead of silently
+        // showing empty panels (rules/presentation.md rule 5).
+        if !errors.is_empty() {
+            app.popup = Some(Popup::Error(errors.join("; ")));
+        }
         app.apply_cli_visibility();
         app
     }
 
     pub fn refresh_dir(&mut self) {
-        if let Ok(listing) = self
+        match self
             .explorer
             .list(self.current_dir.to_string_lossy().as_ref())
         {
-            let entries: Vec<(String, bool)> = listing
-                .entries
-                .iter()
-                .map(|e| (e.name.clone(), e.is_dir))
-                .collect();
-            self.dir_entries = SelectList::new(entries);
+            Ok(listing) => {
+                let entries: Vec<(String, bool)> = listing
+                    .entries
+                    .iter()
+                    .map(|e| (e.name.clone(), e.is_dir))
+                    .collect();
+                self.dir_entries = SelectList::new(entries);
+            }
+            // Keep the previous entries on error (E18 #16).
+            Err(err) => self.show_error(format!("explorer: {err}")),
         }
         self.refresh_installed();
     }
@@ -165,10 +184,22 @@ impl App {
     /// other target CLIs).
     pub fn refresh_installed(&mut self) {
         let root = self.current_dir.to_string_lossy().into_owned();
-        let installed = self.pack_service.installed_in(&root).unwrap_or_default();
-        let all_packs = self.pack_service.list().unwrap_or_default();
-        let available = filter_available(&all_packs, &installed);
-        self.packs = available;
+        let installed = match self.pack_service.installed_in(&root) {
+            Ok(installed) => installed,
+            Err(err) => {
+                // Keep the previous lists on error (E18 #16).
+                self.show_error(format!("install index: {err}"));
+                return;
+            }
+        };
+        let all_packs = match self.pack_service.list() {
+            Ok(packs) => packs,
+            Err(err) => {
+                self.show_error(format!("pack list: {err}"));
+                return;
+            }
+        };
+        self.packs = filter_available(&all_packs, &installed);
         self.apply_cli_visibility();
         self.installed = SelectList::new(installed);
     }
@@ -356,5 +387,81 @@ mod tests {
     fn filter_available_with_no_install_keeps_everything() {
         let packs = vec![pack("tdd", &["vibe"])];
         assert_eq!(filter_available(&packs, &[]).len(), 1);
+    }
+}
+
+/// Shared mock-backed App fixture for presentation unit tests (E18 #5).
+/// Application types only: presentation tests never import domain or
+/// infrastructure types (enforced by tests/architecture.rs).
+#[cfg(test)]
+pub(crate) mod fixtures {
+    use super::App;
+    use crate::application::cli_profile::service::CliProfileService;
+    use crate::application::cli_profile::traits::MockCliProfileRepository;
+    use crate::application::error::ApplicationError;
+    use crate::application::explorer::dto::DirectoryListingDto;
+    use crate::application::explorer::service::ExplorerService;
+    use crate::application::explorer::traits::MockExplorerRepository;
+    use crate::application::pack::service::PackService;
+    use crate::application::pack::traits::{
+        MockInstallDestination, MockInstallIndexRepository, MockPackRepository,
+    };
+    use crate::application::pack_view::service::PackViewService;
+    use crate::application::pack_view::traits::MockPackContentRepository;
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    use std::path::PathBuf;
+
+    /// A key event with no modifiers.
+    pub(crate) fn key(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+
+    /// Ctrl-C, the advertised quit binding.
+    pub(crate) fn ctrl_c() -> KeyEvent {
+        KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)
+    }
+
+    /// An App over mock repositories: empty pack list, empty install index,
+    /// empty explorer listing. The profile repository always fails — no
+    /// fixture test installs, so profile resolution is never reached and no
+    /// domain type is needed to build a profile. `configure` adds explorer
+    /// expectations (e.g. `remove`); expectations are verified at drop.
+    pub(crate) fn test_app(configure: impl FnOnce(&mut MockExplorerRepository)) -> App {
+        let mut pack_repo = MockPackRepository::new();
+        pack_repo.expect_list().times(0..).returning(|| Ok(vec![]));
+        let mut index = MockInstallIndexRepository::new();
+        index.expect_load().times(0..).returning(|_| Ok(vec![]));
+        let mut profiles = MockCliProfileRepository::new();
+        profiles.expect_find().times(0..).returning(|_| {
+            Err(ApplicationError::PackNotFound(
+                "no profile in presentation tests".to_string(),
+            ))
+        });
+        let pack_service = PackService::new(
+            Box::new(pack_repo),
+            Box::new(MockInstallDestination::new()),
+            Box::new(index),
+            CliProfileService::new(
+                Box::new(profiles),
+                Box::new(MockPackContentRepository::new()),
+            ),
+            None,
+        );
+        let mut explorer_repo = MockExplorerRepository::new();
+        explorer_repo.expect_list().times(0..).returning(|path| {
+            Ok(DirectoryListingDto {
+                path: PathBuf::from(path),
+                entries: vec![],
+            })
+        });
+        configure(&mut explorer_repo);
+        let explorer = ExplorerService::new(Box::new(explorer_repo));
+        let view_service = PackViewService::new(Box::new(MockPackContentRepository::new()));
+        App::new(
+            pack_service,
+            explorer,
+            view_service,
+            PathBuf::from("/start"),
+        )
     }
 }

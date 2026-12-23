@@ -2,7 +2,7 @@ use std::ffi::OsStr;
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 
 /// Non-empty library directory, as read from the config file (`packs_dir`).
 /// Absolute paths are used as-is; relative paths are allowed and resolved

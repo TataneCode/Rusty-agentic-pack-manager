@@ -9,16 +9,16 @@ Every procedure that touches a layer's code must respect the corresponding rule 
 
 These files live at the repository root, in `rules/` (load them with `read_file`):
 
-- `rules/domain.md` — `src/01_domain/`
-- `rules/application.md` — `src/02_application/`
-- `rules/infrastructure.md` — `src/03_infrastructure/`
-- `rules/presentation.md` — `src/04_presentation/`
+- `rules/domain.md` — `src/domain/`
+- `rules/application.md` — `src/application/`
+- `rules/infrastructure.md` — `src/infrastructure/`
+- `rules/presentation.md` — `src/presentation/`
 - `rules/quality.md` — verification commands and global style
 
 ## Quick reminder — dependency flow
 
 ```
-04_presentation (ui)  →  02_application  →  01_domain  ←  03_infrastructure
+src/presentation (ui)  →  src/application  →  src/domain  ←  src/infrastructure
 ```
 
 No outer layer may import an inner layer. Before delivering, check the imports of every modified file.

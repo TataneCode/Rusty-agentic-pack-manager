@@ -1,16 +1,17 @@
 # E20 — Docs/rules realignment + scenario matrix + MSRV CI + mockall doc
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — implemented in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24), awaiting merge before `livré`.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #7, #8, #15, #4, #3, #23 + user decisions D1/D2/D7
 - **Plan**: [docs/plans/e20-docs-rules-ci.md](../docs/plans/e20-docs-rules-ci.md)
 
 ## Problem
 
-Rules and maps describe `src/01_domain/`… while the real tree is `src/domain/`…
-(19 files affected); `rules/domain.md` contradicts itself ("zero external crates" vs
-"thiserror only") and forbids the mutable pub fields the code actually uses;
-`rules/testing.md` promises a scenario matrix that does not exist; CI never checks
-the declared MSRV 1.88; `mockall` sits in `[dependencies]` without explanation.
+Rules and maps described legacy numbered layer paths while the real tree uses
+`src/domain/`… (19 files affected); `rules/domain.md` contradicts itself
+("zero external crates" vs "thiserror only") and forbids the mutable pub fields
+the code actually uses; `rules/testing.md` promises a scenario matrix that does
+not exist; CI never checks the declared MSRV 1.88; `mockall` sits in
+`[dependencies]` without explanation.
 
 ## Objective
 
@@ -24,9 +25,10 @@ the declared MSRV 1.88; `mockall` sits in `[dependencies]` without explanation.
 
 ## Scope
 
-- `rules/*.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`, `docs/plans/{init,e01,e02}*.md`,
-  `.agents/skills/**`, `docs/scenario-matrix.md` (new), `.github/workflows/ci.yml`,
-  `Cargo.toml` (comment only).
+- `rules/*.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`, `AGENT_ARCHITECTURE.md`,
+  `AUDIT.md` (finding wording only), `docs/plans/{init,e01,e02}*.md`, remaining
+  legacy paths in historical fiches, `.agents/skills/**`, `docs/scenario-matrix.md`
+  (new), `.github/workflows/ci.yml`, `Cargo.toml` (comment only).
 
 ## Out of scope
 

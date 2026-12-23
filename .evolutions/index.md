@@ -41,17 +41,21 @@ Les évolutions E15–E21 corrigent les findings de [AUDIT.md](../AUDIT.md) (aud
 lecture seule, constats validés par la review de la PR #22). La numérotation suit
 l'ordre d'exécution des lots du plan de correction approuvé ; chaque lot attend son
 go explicite avant réalisation. Fiches et plans rédigés en anglais (aligné sur
-AUDIT.md et la réserve de review PR #22).
+AUDIT.md et la réserve de review PR #22). À l’étape E21, l’implémentation est
+regroupée dans [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24),
+encore ouverte : les statuts restent donc `en cours` conformément à la règle
+ci-dessous. Après merge, une passe de finalisation du
+registre sera nécessaire ; E17 restera en cours jusqu’à l’IT de rollback différé.
 
 | Priorité | Évolution | Fiche | Statut | Plan | PR | Notes |
 |---|---|---|---|---|---|---|
-| E15 | Durcir le test d'architecture + sortir PackLibrary de la présentation | [e15-architecture-garde-fou.md](e15-architecture-garde-fou.md) | proposé | [docs/plans/e15-harden-architecture-test.md](../docs/plans/e15-harden-architecture-test.md) | — | Findings #1, #2, #14, #11 ; détecte aussi router.rs:229 et cli.rs:161 |
-| E16 | Domaine : scinder error.rs, DomainError à la racine, renommages | [e16-domaine-error-split.md](e16-domaine-error-split.md) | proposé | [docs/plans/e16-domain-error-split.md](../docs/plans/e16-domain-error-split.md) | — | Findings #9, #10, #12, #13 |
-| E17 | Application : PackService (find→DTO, constructeur, fallback) + rollback install | [e17-application-pack-service.md](e17-application-pack-service.md) | proposé | [docs/plans/e17-application-pack-service.md](../docs/plans/e17-application-pack-service.md) | — | Findings #17, #19, #20, #18 ; rollback à confirmer avec l'utilisateur |
-| E18 | Présentation : erreurs en popup + UT routeur/vues | [e18-presentation-erreurs-ut.md](e18-presentation-erreurs-ut.md) | proposé | [docs/plans/e18-presentation-errors-ut.md](../docs/plans/e18-presentation-errors-ut.md) | — | Findings #16, #22, #5 ; couverture mesurée (llvm-cov) |
-| E19 | Racine de composition partagée + parse CLI unique | [e19-composition-root.md](e19-composition-root.md) | proposé | [docs/plans/e19-composition-root.md](../docs/plans/e19-composition-root.md) | — | Findings #6, #21 |
-| E20 | Docs/règles réalignées + matrice de scénarios + CI MSRV + mockall documenté | [e20-docs-regles-ci.md](e20-docs-regles-ci.md) | proposé | [docs/plans/e20-docs-rules-ci.md](../docs/plans/e20-docs-rules-ci.md) | — | Findings #7, #8, #15, #4, #3, #23 (décisions D1/D2/D7) |
-| E21 | Clôture : gate complet + statuts AUDIT.md + registre | [e21-cloture-audit.md](e21-cloture-audit.md) | proposé | [docs/plans/e21-audit-closure.md](../docs/plans/e21-audit-closure.md) | — | Dernier lot du plan de correction |
+| E15 | Durcir le test d'architecture + sortir PackLibrary de la présentation | [e15-architecture-garde-fou.md](e15-architecture-garde-fou.md) | en cours | [docs/plans/e15-harden-architecture-test.md](../docs/plans/e15-harden-architecture-test.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #1, #2, #14, #11 ; implémenté dans #24, passage à livré après merge |
+| E16 | Domaine : scinder error.rs, DomainError à la racine, renommages | [e16-domaine-error-split.md](e16-domaine-error-split.md) | en cours | [docs/plans/e16-domain-error-split.md](../docs/plans/e16-domain-error-split.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #9, #10, #12, #13 ; implémenté dans #24, passage à livré après merge |
+| E17 | Application : PackService (find→DTO, constructeur, fallback) + rollback install | [e17-application-pack-service.md](e17-application-pack-service.md) | en cours | [docs/plans/e17-application-pack-service.md](../docs/plans/e17-application-pack-service.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #17, #19, #20, #18 ; rollback et UT dans #24 ; IT à échec induit différé — reste en cours après merge jusqu’à ce IT |
+| E18 | Présentation : erreurs en popup + UT routeur/vues | [e18-presentation-erreurs-ut.md](e18-presentation-erreurs-ut.md) | en cours | [docs/plans/e18-presentation-errors-ut.md](../docs/plans/e18-presentation-errors-ut.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #16, #22, #5 ; UT/IT dans #24 ; gap llvm-cov documenté ; passage à livré après merge |
+| E19 | Racine de composition partagée + parse CLI unique | [e19-composition-root.md](e19-composition-root.md) | en cours | [docs/plans/e19-composition-root.md](../docs/plans/e19-composition-root.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #6, #21 ; implémenté dans #24, passage à livré après merge |
+| E20 | Docs/règles réalignées + matrice de scénarios + CI MSRV + mockall documenté | [e20-docs-regles-ci.md](e20-docs-regles-ci.md) | en cours | [docs/plans/e20-docs-rules-ci.md](../docs/plans/e20-docs-rules-ci.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Findings #7, #8, #15, #4, #3, #23 ; implémenté dans #24, passage à livré après merge |
+| E21 | Clôture : gate complet + statuts AUDIT.md + registre | [e21-cloture-audit.md](e21-cloture-audit.md) | en cours | [docs/plans/e21-audit-closure.md](../docs/plans/e21-audit-closure.md) | [#24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24) | Clôture documentaire : 22 findings résolus, #18 partiel ; finalisation du registre après merge |
 
 ## Génération 1 — correspondance avec l'ancienne numérotation (archivée)
 

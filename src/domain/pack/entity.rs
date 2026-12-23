@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::domain::cli_profile::value_objects::CliId;
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 use crate::domain::pack::value_objects::{PackItemKind, PackName, PackVersion, TargetCliMap};
 
 /// One agentic item of a pack: a source path inside the pack directory and

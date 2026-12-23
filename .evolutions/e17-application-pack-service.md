@@ -1,6 +1,6 @@
 # E17 — Application: PackService cleanup + install rollback
 
-- **Status**: proposé (plan written, awaiting go)
+- **Status**: en cours — rollback and UTs are in [PR #24](https://github.com/TataneCode/Rusty-agentic-pack-manager/pull/24), but the induced-failure IT required by the acceptance criteria is deferred; E17 remains `en cours` even after merge until that IT lands.
 - **Source**: [AUDIT.md](../AUDIT.md) findings #17, #19, #20, #18 (priority raised per PR #22 review)
 - **Plan**: [docs/plans/e17-application-pack-service.md](../docs/plans/e17-application-pack-service.md)
 

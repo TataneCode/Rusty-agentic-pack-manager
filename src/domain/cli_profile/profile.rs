@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::domain::cli_profile::value_objects::CliId;
+use crate::domain::error::DomainError;
 use crate::domain::pack::entity::PackItem;
-use crate::domain::pack::error::{validate_item_destination, DomainError};
+use crate::domain::pack::plan::validate_item_destination;
 use crate::domain::pack::value_objects::PackItemKind;
 
 /// Destination templates of one target CLI, one per item kind. The base

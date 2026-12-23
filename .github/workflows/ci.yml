@@ -21,6 +21,15 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
 
+  # Verify the declared rust-version instead of relying on stable only.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check
+
   # Compile-check both platforms on every PR: a broken Windows build
   # must not be discovered only when a release tag is pushed.
   build-release:

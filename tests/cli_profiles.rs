@@ -17,10 +17,11 @@ use rusty_agentic_pack_manager::application::pack::traits::{
     InstallIndexRepository, PackRepository,
 };
 use rusty_agentic_pack_manager::application::pack_view::traits::PackContentRepository;
+use rusty_agentic_pack_manager::composition;
 use rusty_agentic_pack_manager::domain::cli_profile::value_objects::CliId;
-use rusty_agentic_pack_manager::domain::pack::error::plan_install;
+use rusty_agentic_pack_manager::domain::pack::plan::plan_copies;
 use rusty_agentic_pack_manager::infrastructure::cli_profile::loader::FsCliProfileRepository;
-use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::FsInstallDestination;
+use rusty_agentic_pack_manager::infrastructure::filesystem::library::PackLibrary;
 use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
 use rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository;
@@ -53,24 +54,17 @@ fn write_profile(root: &Path, file: &str, content: &str) {
     fs::write(root.join(file), content).unwrap();
 }
 
-/// A pack library + CLI profile roots + wired PackService, exactly like
-/// main.rs, all on tempdirs.
+/// A pack library + CLI profile roots + wired PackService through the
+/// shared composition root (E19 #6), exactly like main.rs, all on tempdirs.
+/// The returned repository handle serves the profile assertions.
 fn wired(packs_root: &Path, profile_roots: Vec<PathBuf>) -> (FsCliProfileRepository, PackService) {
-    let profiles = FsCliProfileRepository::new(profile_roots);
-    let registry = profiles.registry().unwrap();
-    let repository =
-        FsPackRepository::with_profiles(vec![packs_root.to_path_buf()], registry).unwrap();
-    let content = FsPackContentRepository::new(vec![packs_root.to_path_buf()]).unwrap();
-    let service = PackService::new(
-        Box::new(repository),
-        Box::new(FsInstallDestination::new(vec![packs_root.to_path_buf()])),
-        Box::new(FsInstallIndexRepository),
-    )
-    .with_profiles(CliProfileService::new(
-        Box::new(profiles.clone()),
-        Box::new(content),
-    ));
-    (profiles, service)
+    let library = PackLibrary::new(
+        vec![packs_root.to_path_buf()],
+        packs_root.to_path_buf(),
+        profile_roots.clone(),
+    );
+    let service = composition::build_pack_service(&library, None).expect("pack service wires");
+    (FsCliProfileRepository::new(profile_roots), service)
 }
 
 /// A pack for `claude` with NO explicit destinations (profile-driven).
@@ -207,7 +201,7 @@ fn all_shipped_packs_plan_an_install_for_every_declared_cli() {
             let resolved = resolver
                 .resolve_pack(pack, cli)
                 .unwrap_or_else(|err| panic!("resolve {} for {}: {err}", pack.name, cli));
-            let plan = plan_install(&resolved, cli, &target)
+            let plan = plan_copies(&resolved, cli, &target)
                 .unwrap_or_else(|err| panic!("plan {} for {}: {err}", pack.name, cli));
             assert!(
                 !plan.is_empty(),
@@ -252,7 +246,7 @@ fn shipped_profiles_render_a_valid_destination_for_every_shipped_item() {
                     )
                 });
                 assert!(
-                    rusty_agentic_pack_manager::domain::pack::error::validate_item_destination(
+                    rusty_agentic_pack_manager::domain::pack::plan::validate_item_destination(
                         &rendered
                     )
                     .is_ok(),

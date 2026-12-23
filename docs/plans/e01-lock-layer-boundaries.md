@@ -6,12 +6,12 @@
 
 ### Restatement
 
-L'audit d'architecture constate que la règle « strictly inward » (`rules/README.md`) est écrite mais non verrouillée : 2 imports `01_domain` dans `04_presentation` (`app.rs:7`, `router.rs:1`), la décision « CLI par défaut » vit dans le router TUI (`router.rs:235`), et `src/presentation/library.rs:40` fait du `std::fs` direct. E01 rend ces dérives impossibles silencieusement : DTOs sans types du domaine, décision de CLI par défaut déplacée en application, I/O derrière un port, et un test d'architecture qui fait échouer le build en cas de régression.
+L'audit d'architecture constate que la règle « strictly inward » (`rules/README.md`) est écrite mais non verrouillée : 2 imports `domain` dans `presentation` (`app.rs:7`, `router.rs:1`), la décision « CLI par défaut » vit dans le router TUI (`router.rs:235`), et `src/presentation/library.rs:40` fait du `std::fs` direct. E01 rend ces dérives impossibles silencieusement : DTOs sans types du domaine, décision de CLI par défaut déplacée en application, I/O derrière un port, et un test d'architecture qui fait échouer le build en cas de régression.
 
 ### Blocking ambiguities (settled by decision, marked ✅)
 
 1. **DTO `Vec<String>` ou newtype `CliId(String)` ?** ✅ `String` (valeurs `TargetCli::as_str()`, ex. `"vibe"`) : contrat neutre minimal, pas de nouveau type du domaine exposé ; un newtype DTO serait un deuxième type à maintenir pour aucun gain à ce stade (E02 introduira les profils de CLI proprement).
-2. **`library.rs` déplacé hors de `04_presentation` ou I/O derrière un port ?** ✅ Port `LibraryInitializer` (trait application + adapter infrastructure, wiring `main.rs`) : plus petit diff que le déplacement du fichier ; `PackLibrary` reste de la résolution de configuration, pas un view. ✅ Tranché au plan comme prévu par la fiche.
+2. **`library.rs` déplacé hors de `presentation` ou I/O derrière un port ?** ✅ Port `LibraryInitializer` (trait application + adapter infrastructure, wiring `main.rs`) : plus petit diff que le déplacement du fichier ; `PackLibrary` reste de la résolution de configuration, pas un view. ✅ Tranché au plan comme prévu par la fiche.
 3. **Tests co-localisés de la présentation : la règle d'imports s'y applique-t-elle ?** ✅ Oui, sans exception : les helpers de test d'`app.rs` construiront les DTOs en `String`. `rules/presentation.md` est amendé en ce sens. Seule la règle « pas de `std::fs` » tolère `#[cfg(test)]` pour `library.rs` (fixtures `TempDir`).
 
 ### Detected scope creep (excluded)
@@ -32,7 +32,7 @@ L'audit d'architecture constate que la règle « strictly inward » (`rules/READ
 
 ## Goal
 
-Rendre la frontière « strictly inward » infranchissable silencieusement : `src/04_presentation/` n'importe plus `01_domain`/`03_infrastructure` (y compris dans ses tests co-localisés) et ne fait plus d'I/O direct, la décision de CLI par défaut migre dans `PackService`, et un test d'architecture `tests/architecture.rs` fait échouer le build en cas de régression.
+Rendre la frontière « strictly inward » infranchissable silencieusement : `src/presentation/` n'importe plus `domain`/`infrastructure` (y compris dans ses tests co-localisés) et ne fait plus d'I/O direct, la décision de CLI par défaut migre dans `PackService`, et un test d'architecture `tests/architecture.rs` fait échouer le build en cas de régression.
 
 ## Architecture decisions
 
@@ -41,11 +41,11 @@ Rendre la frontière « strictly inward » infranchissable silencieusement : `sr
 - **D3: Affichage des CLI en présentation** — `split_view.rs` affiche les ids DTO (`pack.clis.first()`, `entry.cli`) avec une capitalisation de pure présentation (helper local, ex. « Vibe » au lieu de « Vibe CLI »). `ConfirmKind::Uninstall.cli` et `Mode::Installing.cli` (`app.rs`) passent en `String`.
 - **D4: I/O de `library.rs` derrière un port** — nouveau trait `#[automock] LibraryInitializer` dans `src/application/library/traits.rs` (`fn ensure_user_root(&self, root: &Path) -> Result<(), ApplicationError>`), implémenté par `FsLibraryInitializer` dans `src/infrastructure/filesystem/library.rs` (`create_dir_all`, erreur → `ApplicationError::Io`). `PackLibrary::ensure_user_root` est supprimé ; `main.rs` (point de composition DI) appelle l'initializer. `PackLibrary` reste en presentation mais devient pur hors tests.
 - **D5: Test d'architecture `tests/architecture.rs`** (IT, scan du vrai `src/`) :
-  1. aucun fichier de `src/04_presentation/**` (tests co-localisés compris) ne contient `use crate::domain` / `use crate::infrastructure` ;
-  2. aucun fichier de `src/04_presentation/tui/**` ne fait d'I/O direct (`std::fs::`) ; `src/presentation/library.rs` idem hors `#[cfg(test)]` ;
-  3. aucun fichier de `src/02_application/**` n'importe `crate::infrastructure`.
+  1. aucun fichier de `src/presentation/**` (tests co-localisés compris) ne contient `use crate::domain` / `use crate::infrastructure` ;
+  2. aucun fichier de `src/presentation/tui/**` ne fait d'I/O direct (`std::fs::`) ; `src/presentation/library.rs` idem hors `#[cfg(test)]` ;
+  3. aucun fichier de `src/application/**` n'importe `crate::infrastructure`.
   UT de la fonction de parsing sur des extraits en mémoire.
-- **D6: `rules/presentation.md` amendé** — la règle « no import of `01_domain`/`03_infrastructure` » s'applique explicitement aussi aux `use` des modules `#[cfg(test)]` co-localisés de la présentation. `rules/quality.md` : le gate liste explicitement `cargo test --test architecture`.
+- **D6: `rules/presentation.md` amendé** — la règle « no import of `domain`/`infrastructure` » s'applique explicitement aussi aux `use` des modules `#[cfg(test)]` co-localisés de la présentation. `rules/quality.md` : le gate liste explicitement `cargo test --test architecture`.
 - **D7: Tests** — UT `mockall` du service mis à jour (`"vibe"` à la place de `TargetCli::Vibe`) + UT `default_cli` (première CLI déclarée, fallback `"vibe"`) ; IT `tests/pack_install.rs` / `tests/split_screen_ui.rs` adaptés aux signatures `&str` et DTO `String` (les `tests/` sont hors couches : le domaine y reste autorisé). Aucune assertion modifiée « pour passer » : elles suivent le contrat.
 
 ## Steps

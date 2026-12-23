@@ -10,10 +10,10 @@ description: Produce an architecture or design plan for this project — framing
 rusty-agentic-pack-manager: Rust TUI (ratatui, crossterm, syntect; serde + toml manifests) to manage agentic packs. **Synchronous** application (std::fs, no tokio). DDD 4 layers, strictly inward flow:
 
 ```
-04_presentation → 02_application → 01_domain ← 03_infrastructure
+src/presentation → src/application → src/domain ← src/infrastructure
 ```
 
-Directories: `src/01_domain/`, `src/02_application/`, `src/03_infrastructure/`, `src/04_presentation/tui/`. Context and navigation: [CONTEXT.md](../../../CONTEXT.md). Layer rules (source of truth): [rules/](../../../rules/).
+Directories: `src/domain/`, `src/application/`, `src/infrastructure/`, `src/presentation/tui/`. Context and navigation: [CONTEXT.md](../../../CONTEXT.md). Layer rules (source of truth): [rules/](../../../rules/).
 
 ## Procedure — 6 steps
 
@@ -29,8 +29,8 @@ Short description, per-layer impacts, estimated cost, risks. Recommend one optio
 ### 4. Decide the architecture points
 - Placement: the code goes in the innermost layer concerned.
 - New entity → value objects + dedicated `DomainError` variants.
-- New data source → repository trait in `02_application`, adapter in `03_infrastructure`.
-- New screen → display state in `app.rs` + pure view functions + action handlers in `router.rs` + `AppAction` variants + `main.rs` wiring (state/views/actions live in app.rs/split_view+viewer/router.rs, not a per-panel file triad — see `rules/presentation.md`).
+- New data source → repository trait in `application`, adapter in `infrastructure`.
+- New screen → display state in `app.rs` + pure view functions + action handlers in `router.rs` + `AppAction` variants + `src/composition.rs` wiring (state/views/actions live in app.rs/split_view+viewer/router.rs, not a per-panel file triad — see `rules/presentation.md`).
 - Every decision noted with its rationale.
 
 ### 5. Produce the implementation plan

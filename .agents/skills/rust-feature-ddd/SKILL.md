@@ -12,7 +12,7 @@ rusty-agentic-pack-manager is a Rust TUI (ratatui + crossterm + syntect; serde +
 **Strictly inward** dependency flow:
 
 ```
-ui (04_presentation) → application (02_application) → domain (01_domain) ← infrastructure (03_infrastructure)
+ui (src/presentation) → application (src/application) → domain (src/domain) ← infrastructure (src/infrastructure)
 ```
 
 > Detailed per-layer rules: load `rules/domain.md`, `rules/application.md`, `rules/infrastructure.md`, `rules/presentation.md` at the repository root (shared source of truth — see also the `layer-rules` skill).
@@ -21,11 +21,11 @@ ui (04_presentation) → application (02_application) → domain (01_domain) ←
 
 Layer order: **domain → application → infrastructure → presentation → wiring**. One step = one potential commit; the repo stays green at every step.
 
-1. **Domain** (`src/01_domain/<area>/`)
-2. **Application** (`src/02_application/<area>/`)
-3. **Infrastructure** (`src/03_infrastructure/<area>/`)
-4. **Presentation** (`src/04_presentation/tui/`)
-5. **Wiring** (`src/main.rs`, `src/lib.rs`)
+1. **Domain** (`src/domain/<area>/`)
+2. **Application** (`src/application/<area>/`)
+3. **Infrastructure** (`src/infrastructure/<area>/`)
+4. **Presentation** (`src/presentation/tui/`)
+5. **Wiring** (`src/composition.rs`, `src/main.rs`, `src/lib.rs`)
 
 Detailed checklists per step: [references/layer-checklists.md](references/layer-checklists.md).
 
@@ -44,8 +44,8 @@ cargo check
 
 ## Forbidden anti-patterns
 
-- Importing a crate in `01_domain` (thiserror alone tolerated for errors).
-- Using a `toml` or raw `std::fs` type outside `03_infrastructure` adapters.
+- Importing an external crate in `src/domain` (errors use manual `Display`/`Error`).
+- Using a `toml` or raw `std::fs` type outside `infrastructure` adapters.
 - Exposing a domain entity to the UI (always a DTO).
 - Business logic in adapters or UI action handlers.
 - A new constructor that bypasses validation (infallible `pub fn new` on a validated value object).

@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::domain::pack::error::DomainError;
+use crate::domain::error::DomainError;
 
 #[derive(Debug, Error)]
 pub enum ApplicationError {
@@ -28,6 +28,8 @@ pub enum ApplicationError {
     NoPackContent(String),
     #[error("usage error: {0}")]
     Usage(String),
+    #[error("install failed: {cause}; rollback incomplete: {cleanup}")]
+    RollbackIncomplete { cause: String, cleanup: String },
     #[error("io error on {path}: {source}")]
     Io {
         path: String,

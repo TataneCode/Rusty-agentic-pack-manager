@@ -1,14 +1,21 @@
-//! Architecture test (E01): the strictly-inward dependency flow is
-//! enforced on the real sources — the build fails if a layer boundary is
-//! crossed again.
+//! Architecture test (E01, hardened in E15): the strictly-inward dependency
+//! flow is enforced on the real sources — the build fails if a layer boundary
+//! is crossed again.
 //!
 //! Rules:
-//! 1. No file under `src/presentation/` (co-located `#[cfg(test)]`
-//!    modules included) imports `crate::domain` or `crate::infrastructure`.
-//! 2. No file under `src/presentation/tui/` performs direct I/O (`std::fs`);
-//!    `src/presentation/library.rs` likewise, except inside its `#[cfg(test)]`
-//!    module (TempDir fixtures).
-//! 3. No file under `src/application/` imports `crate::infrastructure`.
+//! 1. No file under `src/presentation/` (co-located `#[cfg(test)]` modules
+//!    included) references `crate::domain` or `crate::infrastructure`, whether
+//!    in a `use` statement or a fully-qualified path.
+//! 2. No file under `src/presentation/` performs direct I/O or environment
+//!    access (filesystem entry points, `std::env`, `Path::is_dir()`…), test
+//!    modules included: presentation code goes through application ports.
+//! 3. No file under `src/application/` references `crate::infrastructure`,
+//!    in a `use` statement or a fully-qualified path.
+//!
+//! Detection strips `//` line comments and string-literal contents before
+//! matching, so commented-out code and string literals never flag. Char
+//! literals and raw strings are not handled (none appear in the scanned
+//! sources).
 
 use std::path::{Path, PathBuf};
 
@@ -33,154 +40,157 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// `use` statements referencing the given crate path, co-located test
-/// modules included.
-fn use_lines(source: &str, needle: &str) -> Vec<usize> {
+/// Line with `//` comments and string-literal contents removed, so detection
+/// never flags commented-out code or string literals.
+fn code_part(line: &str) -> String {
+    let mut out = String::new();
+    let mut chars = line.chars().peekable();
+    let mut in_string = false;
+    while let Some(c) = chars.next() {
+        if in_string {
+            match c {
+                '\\' => {
+                    chars.next();
+                }
+                '"' => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => in_string = true,
+            '/' if chars.peek() == Some(&'/') => break,
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Line numbers whose code part contains any of the needles.
+fn flagged_lines(source: &str, needles: &[&str]) -> Vec<usize> {
     source
         .lines()
         .enumerate()
         .filter(|(_, line)| {
-            let trimmed = line.trim_start();
-            trimmed.starts_with("use ") && trimmed.contains(needle)
+            let code = code_part(line);
+            needles.iter().any(|needle| code.contains(needle))
         })
         .map(|(index, _)| index + 1)
         .collect()
 }
 
-/// Source with any top-level `#[cfg(test)] mod ... { ... }` block removed
-/// (brace-matched, so code after the test module is still scanned). Used
-/// for the I/O rule on `library.rs`, whose test fixtures legitimately use
-/// TempDir.
-fn strip_test_module(source: &str) -> String {
-    let Some(attr) = source.find("#[cfg(test)]") else {
-        return source.to_string();
-    };
-    let rest = &source[attr..];
-    let Some(mod_kw) = rest.find("mod ") else {
-        return source.to_string();
-    };
-    let after_mod = &rest[mod_kw..];
-    let Some(open) = after_mod.find('{') else {
-        return source.to_string();
-    };
-    let mut depth = 0usize;
-    let mut end = None;
-    for (index, ch) in after_mod[open..].char_indices() {
-        match ch {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth == 0 {
-                    end = Some(open + index + 1);
-                    break;
-                }
-            }
-            _ => {}
-        }
-    }
-    match end {
-        Some(end) => format!("{}{}", &source[..attr], &after_mod[end..]),
-        None => source.to_string(),
-    }
-}
+/// Filesystem / environment I/O entry points forbidden in presentation.
+/// DTO field access (`e.is_dir`, no parentheses) does not match.
+const IO_PATTERNS: &[&str] = &[
+    "std::fs",
+    "std::env",
+    "fs::",
+    "env::",
+    ".is_dir()",
+    ".is_file()",
+    "read_dir",
+    "File::",
+    "current_exe",
+    "current_dir(",
+    ".metadata(",
+];
 
 fn direct_io_lines(source: &str) -> Vec<usize> {
-    source
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| line.contains("std::fs"))
-        .map(|(index, _)| index + 1)
-        .collect()
+    flagged_lines(source, IO_PATTERNS)
 }
 
 #[test]
-fn presentation_never_imports_domain_or_infrastructure() {
+fn presentation_never_references_domain_or_infrastructure() {
     let presentation = src_root().join("presentation");
     let mut violations = Vec::new();
     for file in rust_files(&presentation) {
         let source = std::fs::read_to_string(&file).unwrap();
-        for needle in ["crate::domain", "crate::infrastructure"] {
-            for line in use_lines(&source, needle) {
-                violations.push(format!("{}:{line} imports `{needle}`", file.display()));
-            }
-        }
-    }
-    assert!(
-        violations.is_empty(),
-        "presentation layer must not import domain/infrastructure:\n{}",
-        violations.join("\n")
-    );
-}
-
-#[test]
-fn presentation_tui_does_no_direct_io() {
-    let tui = src_root().join("presentation").join("tui");
-    let mut violations = Vec::new();
-    for file in rust_files(&tui) {
-        let source = std::fs::read_to_string(&file).unwrap();
-        for line in direct_io_lines(&source) {
-            violations.push(format!("{}:{line} uses std::fs", file.display()));
-        }
-    }
-    assert!(
-        violations.is_empty(),
-        "presentation TUI must not do direct I/O:\n{}",
-        violations.join("\n")
-    );
-}
-
-#[test]
-fn presentation_library_does_no_direct_io_outside_its_tests() {
-    let file = src_root().join("presentation").join("library.rs");
-    let source = std::fs::read_to_string(&file).unwrap();
-    let violations = direct_io_lines(&strip_test_module(&source));
-    assert!(
-        violations.is_empty(),
-        "src/presentation/library.rs must not use std::fs outside #[cfg(test)]: lines {violations:?}"
-    );
-}
-
-#[test]
-fn application_never_imports_infrastructure() {
-    let application = src_root().join("application");
-    let mut violations = Vec::new();
-    for file in rust_files(&application) {
-        let source = std::fs::read_to_string(&file).unwrap();
-        for line in use_lines(&source, "crate::infrastructure") {
+        for line in flagged_lines(&source, &["crate::domain", "crate::infrastructure"]) {
             violations.push(format!(
-                "{}:{line} imports `crate::infrastructure`",
+                "{}:{line} references a forbidden layer",
                 file.display()
             ));
         }
     }
     assert!(
         violations.is_empty(),
-        "application layer must not import infrastructure:\n{}",
+        "presentation layer must not reference domain/infrastructure:\n{}",
+        violations.join("\n")
+    );
+}
+
+#[test]
+fn presentation_does_no_direct_io() {
+    let presentation = src_root().join("presentation");
+    let mut violations = Vec::new();
+    for file in rust_files(&presentation) {
+        let source = std::fs::read_to_string(&file).unwrap();
+        for line in direct_io_lines(&source) {
+            violations.push(format!(
+                "{}:{line} uses direct I/O or environment access",
+                file.display()
+            ));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "presentation layer must not do direct I/O or environment access:\n{}",
+        violations.join("\n")
+    );
+}
+
+#[test]
+fn application_never_references_infrastructure() {
+    let application = src_root().join("application");
+    let mut violations = Vec::new();
+    for file in rust_files(&application) {
+        let source = std::fs::read_to_string(&file).unwrap();
+        for line in flagged_lines(&source, &["crate::infrastructure"]) {
+            violations.push(format!(
+                "{}:{line} references `crate::infrastructure`",
+                file.display()
+            ));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "application layer must not reference infrastructure:\n{}",
         violations.join("\n")
     );
 }
 
 #[cfg(test)]
 mod unit {
-    use super::{strip_test_module, use_lines};
+    use super::{code_part, direct_io_lines, flagged_lines};
 
     #[test]
-    fn use_lines_finds_imports_in_test_modules_too() {
-        let source = "use crate::domain::pack::value_objects::CliId;\n#[cfg(test)]\nmod tests {\n    use crate::domain::Pack;\n}\n";
-        assert_eq!(use_lines(source, "crate::domain"), vec![1, 4]);
+    fn flagged_lines_finds_qualified_paths_outside_use_statements() {
+        let source = "let pack = crate::domain::pack::entity::Pack;\n";
+        assert_eq!(flagged_lines(source, &["crate::domain"]), vec![1]);
     }
 
     #[test]
-    fn use_lines_ignores_comments_and_non_use_lines() {
-        let source = "// use crate::domain::fake;\nlet x = \"use crate::domain\";\n";
-        assert!(use_lines(source, "crate::domain").is_empty());
+    fn flagged_lines_ignores_comments_and_string_literals() {
+        let source = "// use crate::domain::fake;\nlet x = \"crate::domain\";\nlet y = 1; // crate::infrastructure\n";
+        assert!(flagged_lines(source, &["crate::domain", "crate::infrastructure"]).is_empty());
     }
 
     #[test]
-    fn strip_test_module_removes_the_test_block_but_keeps_code_after_it() {
-        let source =
-            "fn a() {}\n#[cfg(test)]\nmod tests {\n    std::fs::remove_file(\"x\");\n}\nfn after() {}\n";
-        assert_eq!(strip_test_module(source), "fn a() {}\n\nfn after() {}\n");
-        assert_eq!(strip_test_module("fn a() {}"), "fn a() {}");
+    fn code_part_drops_comment_and_string_content() {
+        assert_eq!(code_part("let a = 1; // trailing"), "let a = 1; ");
+        assert_eq!(code_part("let s = \"a // b\";"), "let s = ;");
+        assert_eq!(code_part("let q = \"esc \\\" quote\";"), "let q = ;");
+    }
+
+    #[test]
+    fn direct_io_lines_detects_entry_points() {
+        let source = "if next.is_dir() {}\nlet d = std::env::current_dir();\n";
+        assert_eq!(direct_io_lines(source), vec![1, 2]);
+    }
+
+    #[test]
+    fn direct_io_lines_ignores_dto_field_access_and_comments() {
+        let source = "let entries = l.entries.iter().map(|e| (e.name.clone(), e.is_dir));\n// std::fs::read(dir)\n";
+        assert!(direct_io_lines(source).is_empty());
     }
 }

@@ -5,52 +5,11 @@ use std::fs;
 
 use ratatui::{backend::TestBackend, Terminal as RTerminal};
 
-use rusty_agentic_pack_manager::application::explorer::service::ExplorerService;
-use rusty_agentic_pack_manager::application::pack::service::PackService;
-use rusty_agentic_pack_manager::application::pack_view::service::PackViewService;
-use rusty_agentic_pack_manager::infrastructure::filesystem::explorer::{
-    FsExplorer, FsInstallDestination,
-};
-use rusty_agentic_pack_manager::infrastructure::pack::content::FsPackContentRepository;
-use rusty_agentic_pack_manager::infrastructure::pack::index::FsInstallIndexRepository;
+use rusty_agentic_pack_manager::composition;
+use rusty_agentic_pack_manager::infrastructure::filesystem::library::PackLibrary;
 use rusty_agentic_pack_manager::presentation::tui::app::{App, Focus, PackLine, Popup};
 use rusty_agentic_pack_manager::presentation::tui::split_view;
 use tempfile::TempDir;
-
-fn test_registry() -> rusty_agentic_pack_manager::domain::cli_profile::profile::CliProfileRegistry {
-    use rusty_agentic_pack_manager::domain::cli_profile::profile::{
-        CliProfile, CliProfileRegistry, DestinationTemplates,
-    };
-    use rusty_agentic_pack_manager::domain::cli_profile::value_objects::CliId;
-    let profile = |id: &str| {
-        CliProfile::new(
-            CliId::new(id).unwrap(),
-            id.to_string(),
-            DestinationTemplates {
-                skill: ".agents/skills/{name}/SKILL.md".to_string(),
-                skill_dir: Some(".agents/skills/{name}/".to_string()),
-                agent: ".vibe/agents/{name}.toml".to_string(),
-                agent_dir: None,
-                rule: None,
-                rule_dir: None,
-                command: ".vibe/commands/{name}.toml".to_string(),
-                command_dir: None,
-            },
-        )
-        .unwrap()
-    };
-    CliProfileRegistry::new(vec![profile("vibe"), profile("gemini")])
-}
-
-fn pack_repo(
-    roots: Vec<std::path::PathBuf>,
-) -> rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository {
-    rusty_agentic_pack_manager::infrastructure::pack::loader::FsPackRepository::with_profiles(
-        roots,
-        test_registry(),
-    )
-    .unwrap()
-}
 
 fn make_pack(packs_dir: &std::path::Path) {
     let pack_dir = packs_dir.join("review");
@@ -84,22 +43,51 @@ fn build_app(tmp: &TempDir) -> App {
     make_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start/subdir")).unwrap();
     fs::write(tmp.path().join("start/file.txt"), "x").unwrap();
-    wire_app(&packs_dir, &tmp.path().join("start"))
+    wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    )
 }
 
-fn wire_app(packs_dir: &std::path::Path, start: &std::path::Path) -> App {
-    let repo = pack_repo(vec![packs_dir.to_path_buf()]);
-    let destination = FsInstallDestination::new(vec![packs_dir.to_path_buf()]);
-    let pack_service = PackService::new(
-        Box::new(repo),
-        Box::new(destination),
-        Box::new(FsInstallIndexRepository),
+/// Profile fixtures on a tempdir (E17: profiles are a required constructor
+/// dependency). Test packs carry explicit destinations, so templates are
+/// never rendered.
+fn write_profiles(profile_root: &std::path::Path) {
+    for id in ["vibe", "gemini"] {
+        fs::create_dir_all(profile_root).unwrap();
+        fs::write(
+            profile_root.join(format!("{id}.toml")),
+            format!(
+                r#"
+[cli]
+name = "{id}"
+[defaults]
+skill = ".agents/skills/{{name}}/SKILL.md"
+skill_dir = ".agents/skills/{{name}}/"
+agent = ".vibe/agents/{{name}}.toml"
+command = ".vibe/commands/{{name}}.toml"
+"#
+            ),
+        )
+        .unwrap();
+    }
+}
+
+/// Wired through the shared composition root (E19 #6), exactly like
+/// main.rs: same adapters, same profile resolver.
+fn wire_app(
+    packs_dir: &std::path::Path,
+    start: &std::path::Path,
+    profile_root: &std::path::Path,
+) -> App {
+    write_profiles(profile_root);
+    let library = PackLibrary::new(
+        vec![packs_dir.to_path_buf()],
+        packs_dir.to_path_buf(),
+        vec![profile_root.to_path_buf()],
     );
-    let explorer = ExplorerService::new(Box::new(FsExplorer));
-    let view_service = PackViewService::new(Box::new(
-        FsPackContentRepository::new(vec![packs_dir.to_path_buf()]).unwrap(),
-    ));
-    App::new(pack_service, explorer, view_service, start.to_path_buf())
+    composition::build_app(start.to_path_buf(), &library, None).expect("app wires")
 }
 
 /// A pack declaring both vibe and gemini, next to the single-CLI `review`.
@@ -171,7 +159,11 @@ fn packs_panel_lists_one_row_per_target_cli_and_installs_for_the_row_cli() {
     make_pack(&packs_dir);
     make_multi_cli_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     let snapshot = render_snapshot(&mut app);
     assert!(
@@ -264,7 +256,11 @@ fn c_collapses_and_expands_the_cli_group_and_the_header_keeps_the_count() {
     make_pack(&packs_dir); // review, vibe only
     make_multi_cli_pack(&packs_dir); // multi-cli, vibe + gemini
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     // rows sort by CLI then name: the cursor starts on the first pack row
     // (multi-cli under gemini), right after the gemini header
@@ -410,7 +406,11 @@ fn refresh_snaps_the_selection_off_a_cli_header() {
     make_pack(&packs_dir);
     make_multi_cli_pack(&packs_dir);
     fs::create_dir_all(tmp.path().join("start")).unwrap();
-    let mut app = wire_app(&packs_dir, &tmp.path().join("start"));
+    let mut app = wire_app(
+        &packs_dir,
+        &tmp.path().join("start"),
+        &tmp.path().join("clis"),
+    );
 
     // cursor on the gemini header (line 0), then a refresh (install/uninstall)
     app.pack_list.state.select(Some(0));
@@ -771,4 +771,31 @@ fn viewer_opens_on_pack_toml() {
         "viewer must open on the manifest"
     );
     assert!(!viewer.lines.is_empty(), "manifest content is loaded");
+}
+
+#[test]
+fn corrupt_install_index_surfaces_an_error_popup_at_startup() {
+    let tmp = TempDir::new().unwrap();
+    let packs_dir = tmp.path().join("packs");
+    fs::create_dir_all(&packs_dir).unwrap();
+    make_pack(&packs_dir);
+    let start = tmp.path().join("start");
+    fs::create_dir_all(&start).unwrap();
+    fs::write(start.join("packs_index.toml"), "not valid toml [[[").unwrap();
+
+    let mut app = wire_app(&packs_dir, &start, &tmp.path().join("clis"));
+    // E18 #16: the unreadable index surfaces as an error popup instead of
+    // a silently empty Installed panel.
+    match &app.popup {
+        Some(Popup::Error(message)) => assert!(message.contains("install index"), "{message}"),
+        Some(_) => panic!("expected an error popup"),
+        None => panic!("expected an error popup, got none"),
+    }
+    // The healthy pack list still rendered.
+    assert!(!app.packs.is_empty());
+    let snapshot = render_snapshot(&mut app);
+    assert!(
+        snapshot.contains("Error"),
+        "popup not rendered:\n{snapshot}"
+    );
 }

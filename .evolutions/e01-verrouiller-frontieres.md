@@ -9,13 +9,13 @@ La règle « strictly inward » (`rules/README.md`) est écrite mais **non verro
 
 1. `src/presentation/tui/app.rs:7` et `src/presentation/tui/router.rs:1` importent
    `crate::domain::pack::value_objects::TargetCli` — violation directe de l'anti-pattern
-   « Importing `01_domain` directement » (`rules/presentation.md`).
+   « Importing `domain` directement » (`rules/presentation.md`).
 2. Fuite de logique métier dans le front :
    `src/presentation/tui/router.rs:235` décide `pack.clis.first().copied().unwrap_or(TargetCli::Vibe)`
    — la règle « quelle CLI installer par défaut » vit dans le router TUI, pas dans
    l'application/domaine.
 3. `src/presentation/library.rs:40` fait `std::fs::create_dir_all` — I/O direct dans
-   `src/04_presentation/`.
+   `src/presentation/`.
 4. Aucun test d'architecture : rien n'empêche ces dérives de réapparaître.
 
 ## Objectif
@@ -32,14 +32,14 @@ fait échouer le build en cas de régression.
 - `PackService` : expose `default_cli(pack) -> String` (règle « première CLI déclarée »
   déplacée ici, testable) ; `router.rs` consomme le DTO/service uniquement.
 - `src/presentation/library.rs` : `ensure_user_root` derrière une trait
-  (`LibraryInitializer`) implémentée en `03_infrastructure`, ou déplacement de
-  `library.rs` hors de `04_presentation` (décision au plan).
+  (`LibraryInitializer`) implémentée en `infrastructure`, ou déplacement de
+  `library.rs` hors de `presentation` (décision au plan).
 - `rules/presentation.md` : clarifier que la règle s'applique aussi aux `use` dans
   les tests co-localisés de la présentation.
 - **Test d'architecture** (ex. `tests/architecture.rs`) : parcourt `src/**/*.rs`,
-  assert qu'aucun fichier de `04_presentation` n'importe `domain`/`infrastructure`
+  assert qu'aucun fichier de `presentation` n'importe `domain`/`infrastructure`
   (hors `#[cfg(test)]` si la règle le permet — à trancher au plan) et qu'aucun fichier
-  de `02_application` n'importe `03_infrastructure`.
+  de `application` n'importe `infrastructure`.
 
 ## Hors scope
 

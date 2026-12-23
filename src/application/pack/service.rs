@@ -10,9 +10,10 @@ use crate::application::pack::traits::{
     InstallDestination, InstallIndexRepository, PackRepository,
 };
 use crate::domain::cli_profile::value_objects::CliId;
+use crate::domain::error::DomainError;
 use crate::domain::pack::entity::Pack;
-use crate::domain::pack::error::{plan_install, DomainError, PlannedCopy};
 use crate::domain::pack::installed::InstalledPack;
+use crate::domain::pack::plan::{plan_copies, PlannedCopy};
 
 /// Application service for the packs panel: list, install (traced in the
 /// target's install index), uninstall from the index, and list the
@@ -21,7 +22,7 @@ pub struct PackService {
     repository: Box<dyn PackRepository>,
     destination: Box<dyn InstallDestination>,
     index: Box<dyn InstallIndexRepository>,
-    profiles: Option<CliProfileService>,
+    profiles: CliProfileService,
     /// Default target CLI from the user configuration (E12), if any.
     default_cli: Option<String>,
 }
@@ -31,29 +32,16 @@ impl PackService {
         repository: Box<dyn PackRepository>,
         destination: Box<dyn InstallDestination>,
         index: Box<dyn InstallIndexRepository>,
+        profiles: CliProfileService,
+        default_cli: Option<String>,
     ) -> PackService {
         PackService {
             repository,
             destination,
             index,
-            profiles: None,
-            default_cli: None,
+            profiles,
+            default_cli,
         }
-    }
-
-    /// Attach the CLI profile resolver (E02): without it, installs only
-    /// work for items with explicit destinations.
-    pub fn with_profiles(mut self, profiles: CliProfileService) -> PackService {
-        self.profiles = Some(profiles);
-        self
-    }
-
-    /// Attach the configured default target CLI (E12, `default_cli` of the
-    /// config file): it wins over the pack's first declared CLI whenever
-    /// the pack supports it.
-    pub fn with_default_cli(mut self, cli: Option<String>) -> PackService {
-        self.default_cli = cli;
-        self
     }
 
     /// All packs as UI rows — one row per (pack, target CLI), sorted by CLI
@@ -76,8 +64,9 @@ impl PackService {
         Ok(rows)
     }
 
-    pub fn find(&self, name: &str) -> Result<Pack, ApplicationError> {
-        self.repository.find(name)
+    /// Summary of one pack as a UI DTO — never the domain entity (E17 #17).
+    pub fn find_summary(&self, name: &str) -> Result<PackSummaryDto, ApplicationError> {
+        Ok(PackSummaryDto::from_pack(&self.repository.find(name)?))
     }
 
     /// Installations recorded in the install index of `target_root`.
@@ -95,8 +84,7 @@ impl PackService {
 
     /// Default CLI a pack installs for: the configured `default_cli`
     /// (E12) when the pack declares it, else the pack's first declared
-    /// CLI, falling back to `"vibe"` (the v1 default, previously decided
-    /// by the TUI router). Returns the CLI identifier (`CliId::as_str()`).
+    /// CLI. Returns the CLI identifier (`CliId::as_str()`).
     pub fn default_cli(&self, pack_name: &str) -> Result<String, ApplicationError> {
         let pack = self.repository.find(pack_name)?;
         if let Some(configured) = &self.default_cli {
@@ -105,11 +93,14 @@ impl PackService {
                 return Ok(cli.as_str().to_string());
             }
         }
+        // Pack::new guarantees a non-empty cli list; the error is defensive
+        // against pub-field mutation (E17 #20: no hardcoded fallback).
         Ok(pack
             .clis
             .first()
-            .map(|cli| cli.as_str().to_string())
-            .unwrap_or_else(|| "vibe".to_string()))
+            .ok_or(DomainError::EmptyCliList)?
+            .as_str()
+            .to_string())
     }
 
     /// Install `pack_name` for `cli` (a `CliId::as_str()` identifier)
@@ -117,7 +108,8 @@ impl PackService {
     /// partial writes on validation errors); existing destinations abort the
     /// install unless `overwrite` is set. On success the installation is
     /// recorded in the target's install index — after the copies, never
-    /// before.
+    /// before. On failure, the destinations already copied are rolled back
+    /// best-effort (E17 #18).
     pub fn install(
         &self,
         pack_name: &str,
@@ -127,7 +119,6 @@ impl PackService {
     ) -> Result<InstallResultDto, ApplicationError> {
         let (pack, cli, root, plan) = self.resolve_plan(pack_name, cli, target_root)?;
 
-        let mut copied = 0usize;
         for copy in &plan {
             if !overwrite && self.destination.exists(&copy.destination) {
                 return Err(ApplicationError::DestinationExists(
@@ -135,10 +126,15 @@ impl PackService {
                 ));
             }
         }
+        let mut copied: Vec<PathBuf> = Vec::new();
         for copy in &plan {
-            self.destination
-                .copy(pack_name, &copy.source, &copy.destination)?;
-            copied += 1;
+            if let Err(cause) = self
+                .destination
+                .copy(pack_name, &copy.source, &copy.destination)
+            {
+                return Err(self.rollback_error(&copied, cause));
+            }
+            copied.push(copy.destination.clone());
         }
 
         let paths = plan
@@ -147,13 +143,36 @@ impl PackService {
             .collect::<Result<Vec<PathBuf>, _>>()?;
         let entry =
             InstalledPack::new(pack.name.clone(), pack.version.clone(), cli.clone(), paths)?;
-        self.index.record(target_root, &entry)?;
+        if let Err(cause) = self.index.record(target_root, &entry) {
+            return Err(self.rollback_error(&copied, cause));
+        }
 
         Ok(InstallResultDto {
             pack_name: pack.name.as_str().to_string(),
             target_root: target_root.to_string(),
-            copied_count: copied,
+            copied_count: copied.len(),
         })
+    }
+
+    /// Best-effort rollback of the destinations already copied by a failed
+    /// install (E17 #18): removes them in reverse order. The original cause
+    /// is always preserved; when a removal also fails, the returned error
+    /// says the cleanup was incomplete instead of hiding it.
+    fn rollback_error(&self, copied: &[PathBuf], cause: ApplicationError) -> ApplicationError {
+        let mut failures = Vec::new();
+        for destination in copied.iter().rev() {
+            if let Err(err) = self.destination.remove(destination) {
+                failures.push(format!("{}: {err}", destination.display()));
+            }
+        }
+        if failures.is_empty() {
+            cause
+        } else {
+            ApplicationError::RollbackIncomplete {
+                cause: cause.to_string(),
+                cleanup: failures.join("; "),
+            }
+        }
     }
 
     /// Compute the install plan of `pack_name` for `cli` inside
@@ -220,13 +239,10 @@ impl PackService {
             )));
         }
 
-        let pack = match &self.profiles {
-            Some(profiles) => profiles.resolve_pack(&pack, &cli)?,
-            None => pack,
-        };
+        let pack = self.profiles.resolve_pack(&pack, &cli)?;
 
         let root = Path::new(target_root).to_path_buf();
-        let plan = plan_install(&pack, &cli, &root)?;
+        let plan = plan_copies(&pack, &cli, &root)?;
         Ok((pack, cli, root, plan))
     }
 
@@ -274,24 +290,77 @@ fn relative_to_root(root: &Path, destination: &Path) -> Result<PathBuf, Applicat
         .strip_prefix(root)
         .map(Path::to_path_buf)
         .map_err(|_| {
-            ApplicationError::Domain(
-                crate::domain::pack::error::DomainError::InstallPathOutsideTarget(
-                    destination.to_string_lossy().into_owned(),
-                ),
-            )
+            ApplicationError::Domain(crate::domain::error::DomainError::InstallPathOutsideTarget(
+                destination.to_string_lossy().into_owned(),
+            ))
         })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::application::cli_profile::traits::MockCliProfileRepository;
     use crate::application::pack::traits::{
         MockInstallDestination, MockInstallIndexRepository, MockPackRepository,
     };
+    use crate::application::pack_view::traits::MockPackContentRepository;
+    use crate::domain::cli_profile::profile::{CliProfile, DestinationTemplates};
+    use crate::domain::error::DomainError;
     use crate::domain::pack::entity::{Pack, PackItem};
-    use crate::domain::pack::error::DomainError;
     use crate::domain::pack::value_objects::{PackItemKind, PackName, PackVersion, TargetCliMap};
     use std::path::PathBuf;
+
+    /// A CliProfileService over mocks: `find` answers any CLI with a valid
+    /// profile (templates unused — test packs carry explicit destinations)
+    /// and `source_is_dir` is never called. Open cardinality because some
+    /// tests never reach profile resolution.
+    fn stub_profiles() -> CliProfileService {
+        let mut profiles = MockCliProfileRepository::new();
+        profiles.expect_find().times(0..).returning(|id| {
+            Ok(CliProfile::new(
+                id.clone(),
+                id.as_str().to_string(),
+                DestinationTemplates {
+                    skill: ".agents/skills/{name}/SKILL.md".to_string(),
+                    skill_dir: Some(".agents/skills/{name}/".to_string()),
+                    agent: ".vibe/agents/{name}.toml".to_string(),
+                    agent_dir: None,
+                    rule: None,
+                    rule_dir: None,
+                    command: ".vibe/commands/{name}.toml".to_string(),
+                    command_dir: None,
+                },
+            )?)
+        });
+        CliProfileService::new(
+            Box::new(profiles),
+            Box::new(MockPackContentRepository::new()),
+        )
+    }
+
+    /// A two-item pack with explicit destinations, for rollback tests.
+    fn two_item_pack() -> Pack {
+        let cli = CliId::new("vibe").unwrap();
+        let item = |source: &str, dest: &str| {
+            PackItem::new(
+                PackItemKind::Skill,
+                PathBuf::from(source),
+                TargetCliMap::from_pairs(&[(cli.clone(), dest)]),
+            )
+            .unwrap()
+        };
+        Pack::new(
+            PackName::new("tdd").unwrap(),
+            PackVersion::new("1.0.0").unwrap(),
+            "desc".to_string(),
+            vec![cli.clone()],
+            vec![
+                item("skills/a/SKILL.md", ".agents/skills/a/"),
+                item("skills/b/SKILL.md", ".agents/skills/b/"),
+            ],
+        )
+        .unwrap()
+    }
 
     fn sample_pack(name: &str, cli: CliId) -> Pack {
         Pack::new(
@@ -370,6 +439,8 @@ mod tests {
             Box::new(repo),
             Box::new(MockInstallDestination::new()),
             Box::new(MockInstallIndexRepository::new()),
+            stub_profiles(),
+            None,
         );
         let dtos = service.list().unwrap();
         // Every row carries exactly one CLI; rows sort by CLI then name
@@ -394,7 +465,13 @@ mod tests {
     fn default_cli_is_the_first_declared_cli() {
         let pack = sample_pack("tdd", CliId::new("gemini").unwrap());
         let (repo, dest, index) = service_with(pack);
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         assert_eq!(service.default_cli("tdd").unwrap(), "gemini");
     }
 
@@ -402,8 +479,13 @@ mod tests {
     fn default_cli_prefers_the_configured_cli_when_the_pack_supports_it() {
         let pack = sample_pack("tdd", CliId::new("gemini").unwrap());
         let (repo, dest, index) = service_with(pack);
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index))
-            .with_default_cli(Some("gemini".to_string()));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            Some("gemini".to_string()),
+        );
         assert_eq!(service.default_cli("tdd").unwrap(), "gemini");
     }
 
@@ -413,8 +495,13 @@ mod tests {
         // The pack declares only vibe; the config says gemini (unsupported).
         let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
         let (repo, dest, index) = service_with(pack);
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index))
-            .with_default_cli(Some("gemini".to_string()));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            Some("gemini".to_string()),
+        );
         assert_eq!(service.default_cli("tdd").unwrap(), "vibe");
     }
 
@@ -422,8 +509,13 @@ mod tests {
     fn default_cli_rejects_a_malformed_configured_cli() {
         let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
         let (repo, dest, index) = service_with(pack);
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index))
-            .with_default_cli(Some("Not An Id".to_string()));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            Some("Not An Id".to_string()),
+        );
         assert!(service.default_cli("tdd").is_err());
     }
 
@@ -446,7 +538,13 @@ mod tests {
             })
             .returning(|_, _| Ok(()));
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let result = service.install("tdd", &cli, "/repo", false).unwrap();
         assert_eq!(result.copied_count, 1);
         assert_eq!(result.pack_name, "tdd");
@@ -461,9 +559,17 @@ mod tests {
         dest.expect_exists().returning(|_| false);
         dest.expect_copy()
             .returning(|_p, _s, _d| Err(ApplicationError::DestinationExists("boom".into())));
+        // The first copy fails: nothing was copied, so no rollback removal.
+        dest.expect_remove().never();
         index.expect_record().never();
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         assert!(service.install("tdd", &cli, "/repo", false).is_err());
     }
 
@@ -477,7 +583,13 @@ mod tests {
         dest.expect_copy().never();
         index.expect_record().never();
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let err = service.install("tdd", &cli, "/repo", false).unwrap_err();
         assert!(matches!(err, ApplicationError::DestinationExists(_)));
     }
@@ -492,7 +604,13 @@ mod tests {
         dest.expect_copy().times(1).returning(|_p, _s, _d| Ok(()));
         index.expect_record().times(1).returning(|_, _| Ok(()));
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         assert!(service.install("tdd", &cli, "/repo", true).is_ok());
     }
 
@@ -501,7 +619,13 @@ mod tests {
         let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
         let (repo, dest, index) = service_with(pack);
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let err = service
             .install("tdd", "gemini", "/repo", false)
             .unwrap_err();
@@ -521,7 +645,13 @@ mod tests {
         index.expect_load().returning(|_| Ok(vec![]));
         index.expect_record().never();
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let plan = service.plan_install("tdd", "vibe", "/repo").unwrap();
         assert_eq!(plan.pack_name, "tdd");
         assert_eq!(plan.cli, "vibe");
@@ -542,7 +672,13 @@ mod tests {
             .expect_load()
             .returning(|_| Ok(vec![entry_for("tdd", CliId::new("vibe").unwrap())]));
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let plan = service.plan_install("tdd", "vibe", "/repo").unwrap();
         assert_eq!(plan.entries[0].status, PlanEntryStatus::Collision);
     }
@@ -566,7 +702,13 @@ mod tests {
             .expect_load()
             .returning(move |_| Ok(vec![other.clone()]));
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let plan = service.plan_install("tdd", "vibe", "/repo").unwrap();
         assert_eq!(plan.entries[0].status, PlanEntryStatus::Untracked);
         assert_eq!(plan.entries[0].status.as_str(), "hors index");
@@ -577,7 +719,13 @@ mod tests {
         let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
         let (repo, dest, index) = service_with(pack);
 
-        let service = PackService::new(Box::new(repo), Box::new(dest), Box::new(index));
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
         let err = service.plan_install("tdd", "gemini", "/repo").unwrap_err();
         assert!(matches!(
             err,
@@ -597,6 +745,8 @@ mod tests {
             Box::new(MockPackRepository::new()),
             Box::new(MockInstallDestination::new()),
             Box::new(index),
+            stub_profiles(),
+            None,
         );
         let dtos = service.installed_in("/repo").unwrap();
         assert_eq!(dtos.len(), 1);
@@ -636,6 +786,8 @@ mod tests {
             Box::new(MockPackRepository::new()),
             Box::new(dest),
             Box::new(index),
+            stub_profiles(),
+            None,
         );
         let result = service.uninstall("tdd", "vibe", "/repo").unwrap();
         assert_eq!(result.removed_count, 1);
@@ -660,6 +812,8 @@ mod tests {
             Box::new(MockPackRepository::new()),
             Box::new(dest),
             Box::new(index),
+            stub_profiles(),
+            None,
         );
         let result = service.uninstall("tdd", "vibe", "/repo").unwrap();
         assert_eq!(result.removed_count, 0);
@@ -683,6 +837,8 @@ mod tests {
             Box::new(MockPackRepository::new()),
             Box::new(dest),
             Box::new(index),
+            stub_profiles(),
+            None,
         );
         assert!(service.uninstall("tdd", "vibe", "/repo").is_err());
     }
@@ -696,8 +852,120 @@ mod tests {
             Box::new(MockPackRepository::new()),
             Box::new(MockInstallDestination::new()),
             Box::new(index),
+            stub_profiles(),
+            None,
         );
         let err = service.uninstall("ghost", "vibe", "/repo").unwrap_err();
         assert!(matches!(err, ApplicationError::InstallNotFound(_)));
+    }
+
+    #[test]
+    fn find_summary_returns_a_dto() {
+        let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
+        let (repo, dest, index) = service_with(pack);
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
+        let dto = service.find_summary("tdd").unwrap();
+        assert_eq!(dto.name, "tdd");
+        assert_eq!(dto.clis, vec!["vibe".to_string()]);
+        assert_eq!(dto.item_count, 1);
+    }
+
+    #[test]
+    fn install_rolls_back_copies_when_a_later_copy_fails() {
+        let pack = two_item_pack();
+        let cli = cli_of(&pack);
+        let (repo, mut dest, mut index) = service_with(pack);
+
+        dest.expect_exists().times(2).returning(|_| false);
+        dest.expect_copy().times(1).returning(|_p, _s, _d| Ok(()));
+        dest.expect_copy()
+            .times(1)
+            .returning(|_p, _s, _d| Err(ApplicationError::DestinationExists("boom".into())));
+        // Rollback removes the first copy, in reverse order.
+        dest.expect_remove()
+            .times(1)
+            .with(mockall::predicate::eq(Path::new("/repo/.agents/skills/a")))
+            .returning(|_| Ok(()));
+        index.expect_record().never();
+
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
+        let err = service.install("tdd", &cli, "/repo", false).unwrap_err();
+        // The original cause is preserved when the cleanup succeeds.
+        assert!(matches!(err, ApplicationError::DestinationExists(_)));
+    }
+
+    #[test]
+    fn install_rolls_back_all_copies_when_index_record_fails() {
+        let pack = sample_pack("tdd", CliId::new("vibe").unwrap());
+        let cli = cli_of(&pack);
+        let (repo, mut dest, mut index) = service_with(pack);
+
+        dest.expect_exists().times(1).returning(|_| false);
+        dest.expect_copy().times(1).returning(|_p, _s, _d| Ok(()));
+        index
+            .expect_record()
+            .times(1)
+            .returning(|_, _| Err(ApplicationError::DestinationExists("index".into())));
+        dest.expect_remove()
+            .times(1)
+            .with(mockall::predicate::eq(Path::new(
+                "/repo/.agents/skills/tdd",
+            )))
+            .returning(|_| Ok(()));
+
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
+        let err = service.install("tdd", &cli, "/repo", false).unwrap_err();
+        assert!(matches!(err, ApplicationError::DestinationExists(_)));
+    }
+
+    #[test]
+    fn install_reports_incomplete_rollback_when_cleanup_fails() {
+        let pack = two_item_pack();
+        let cli = cli_of(&pack);
+        let (repo, mut dest, mut index) = service_with(pack);
+
+        dest.expect_exists().times(2).returning(|_| false);
+        dest.expect_copy().times(1).returning(|_p, _s, _d| Ok(()));
+        dest.expect_copy()
+            .times(1)
+            .returning(|_p, _s, _d| Err(ApplicationError::DestinationExists("boom".into())));
+        dest.expect_remove()
+            .times(1)
+            .returning(|_| Err(ApplicationError::DestinationExists("locked".into())));
+        index.expect_record().never();
+
+        let service = PackService::new(
+            Box::new(repo),
+            Box::new(dest),
+            Box::new(index),
+            stub_profiles(),
+            None,
+        );
+        let err = service.install("tdd", &cli, "/repo", false).unwrap_err();
+        match err {
+            ApplicationError::RollbackIncomplete { cause, cleanup } => {
+                assert!(cause.contains("boom"));
+                assert!(cleanup.contains("locked"));
+            }
+            other => panic!("expected RollbackIncomplete, got {other}"),
+        }
     }
 }

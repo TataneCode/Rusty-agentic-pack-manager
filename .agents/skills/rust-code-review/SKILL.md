@@ -20,11 +20,11 @@ gh pr diff <n>
 - No generated files nor needlessly churned `Cargo.lock` (except a justified dependency change).
 
 ### 3. Examine per layer (blocking rules)
-- **Domain (`01_domain`)**: no external crates; invariants validated in the types; `DomainError` for every construction failure.
-- **Application (`02_application`)**: traits `#[automock]`; stateless services; dedicated DTO/mappers; no exposed domain entity.
-- **Infrastructure (`03_infrastructure`)**: `toml` and raw `std::fs` types confined here; mappers to the domain; errors mapped to `ApplicationError` with the failing path.
-- **Presentation (`04_presentation`)**: state/views/actions separation respected (app.rs / split_view+viewer / router.rs per `rules/presentation.md`); no business logic in the UI; `AppAction`/`KeyContext` extended cleanly; errors caught and shown as popups.
-- **Cross-cutting**: thiserror error chain respected; no new `unwrap()`/`expect()` on an error path; `main.rs` wiring consistent.
+- **Domain (`domain`)**: no external crates; invariants validated in the types; `DomainError` for every construction failure.
+- **Application (`application`)**: traits `#[automock]`; stateless services; dedicated DTO/mappers; no exposed domain entity.
+- **Infrastructure (`infrastructure`)**: `toml` and raw `std::fs` types confined here; mappers to the domain; errors mapped to `ApplicationError` with the failing path.
+- **Presentation (`presentation`)**: state/views/actions separation respected (app.rs / split_view+viewer / router.rs per `rules/presentation.md`); no business logic in the UI; `AppAction`/`KeyContext` extended cleanly; errors caught and shown as popups.
+- **Cross-cutting**: typed error chain respected (manual in the domain, `thiserror` outside); no new `unwrap()`/`expect()` on an error path; `src/composition.rs` wiring consistent.
 
 ### 4. Control quality and tests
 - New business logic → tests present and meaningful (no test testing the mock).
